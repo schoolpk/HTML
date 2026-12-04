@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tài khoản – ChangSpaBeauTy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="chang-spa-beauty-css.css">
+<link rel="stylesheet" href="account.css">
+</head>
+<body>
+<div class="ad">🎉 Miễn phí vận chuyển · Thanh toán khi nhận hàng (COD)</div>
+<header>
+  <div><h1 class="brand">✦ ChangSpaBeauTy ✦</h1><p class="tag-line">Chăm sóc vẻ đẹp tự nhiên · Thuần chất từ thiên nhiên</p></div>
+</header>
+<nav><div class="pill">
+  <a href="index.html">Trang chủ</a><a href="index.html#sp">Sản phẩm</a><a href="quang-cao.html">Quảng cáo</a><a href="lien-he.html">Liên hệ</a>
+  <button class="theme-btn" id="theme-toggle" type="button" aria-pressed="false">🌙 Tối</button>
+</div></nav>
+
+<main class="ac-wrap">
+  <div class="ac-card">
+    <!-- Cột giới thiệu -->
+    <section class="ac-side">
+      <h2>Chào mừng đến với<br>ChangSpaBeauTy ✨</h2>
+      <p>Tạo tài khoản để nhận ưu đãi dành riêng cho thành viên.</p>
+      <ul>
+        <li>🎟️ Giảm 10% đơn hàng đầu tiên</li>
+        <li>🚚 Miễn phí vận chuyển toàn quốc</li>
+        <li>🔄 Đổi trả trong 7 ngày</li>
+        <li>👤 Quản lý hồ sơ cá nhân dễ dàng</li>
+      </ul>
+    </section>
+
+    <!-- Cột biểu mẫu -->
+    <section class="ac-main">
+      <div class="auth-tabs" role="tablist" aria-label="Tài khoản">
+        <button class="auth-tab active" id="tab-login" type="button" role="tab" aria-selected="true">Đăng nhập</button>
+        <button class="auth-tab" id="tab-register" type="button" role="tab" aria-selected="false">Đăng ký</button>
+      </div>
+
+      <form class="auth-form active" id="form-login" novalidate>
+        <p class="auth-kicker">CHÀO MỪNG TRỞ LẠI</p>
+        <h2>Đăng nhập tài khoản</h2>
+        <label for="l-email">Email</label>
+        <input id="l-email" type="email" placeholder="name@example.com" autocomplete="email">
+        <label for="l-pass">Mật khẩu</label>
+        <div class="ac-pw"><input id="l-pass" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password"><button class="ac-eye" type="button" data-eye="l-pass" aria-label="Hiện/ẩn mật khẩu">👁</button></div>
+        <p class="ac-msg" id="msg-login" role="alert"></p>
+        <button class="auth-submit" type="submit">Đăng nhập <span>→</span></button>
+        <p class="auth-switch">Chưa có tài khoản? <button type="button" data-tab="register">Đăng ký ngay</button></p>
+      </form>
+
+      <form class="auth-form" id="form-register" novalidate>
+        <p class="auth-kicker">TẠO TÀI KHOẢN MỚI</p>
+        <h2>Đăng ký thành viên</h2>
+        <label for="r-name">Họ và tên</label>
+        <input id="r-name" type="text" maxlength="60" placeholder="Nhập họ và tên" autocomplete="name">
+        <label for="r-email">Email</label>
+        <input id="r-email" type="email" maxlength="80" placeholder="name@example.com" autocomplete="email">
+        <label for="r-pass">Mật khẩu</label>
+        <div class="ac-pw"><input id="r-pass" type="password" placeholder="Ít nhất 6 ký tự" autocomplete="new-password"><button class="ac-eye" type="button" data-eye="r-pass" aria-label="Hiện/ẩn mật khẩu">👁</button></div>
+        <div class="ac-meter" aria-hidden="true"><i id="meter-bar"></i></div>
+        <p class="ac-hint" id="meter-text">Độ mạnh mật khẩu: chưa nhập</p>
+        <label for="r-confirm">Xác nhận mật khẩu</label>
+        <div class="ac-pw"><input id="r-confirm" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password"><button class="ac-eye" type="button" data-eye="r-confirm" aria-label="Hiện/ẩn mật khẩu">👁</button></div>
+        <p class="ac-msg" id="msg-register" role="alert"></p>
+        <button class="auth-submit" type="submit">Tạo tài khoản <span>→</span></button>
+        <p class="auth-switch">Đã có tài khoản? <button type="button" data-tab="login">Đăng nhập</button></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="fi">
+    <div><b>✦ ChangSpaBeauTy</b>Sản phẩm làm đẹp cao cấp từ thiên nhiên,<br>an toàn cho mọi loại da.</div>
+    <div><b>Liên hệ</b>📍 Hà Nội, Việt Nam<br>📞 0123 456 789<br>✉️ hello@changspa.vn<br>🕗 8:00 – 21:00 mỗi ngày</div>
+  </div>
+  <div class="fb">© 2026 ChangSpaBeauTy · Tất cả quyền được bảo lưu · Dữ liệu mẫu</div>
+</footer>
+
+<div class="system-toast" id="system-toast" role="status" aria-live="polite"></div>
+<script src="site.js"></script>
+<script src="auth.js"></script>
+<script src="tai-khoan.js"></script>
+</body>
+</html>

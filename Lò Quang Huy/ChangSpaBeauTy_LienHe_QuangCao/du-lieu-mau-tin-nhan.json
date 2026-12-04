@@ -1,0 +1,6 @@
+[
+  {"id":"mau-1","name":"Khách mẫu 1","phone":"0900000001","email":"khach1@example.com","topic":"Hỏi về sản phẩm","message":"Cho mình hỏi sản phẩm này phù hợp với da khô không? (dữ liệu giả lập)","createdAt":"2026-11-28T08:00:00.000Z","status":"Chưa xử lý","adminNote":"","partnerType":"","company":"","link":""},
+  {"id":"mau-2","name":"Khách mẫu 2","phone":"0900000002","email":"khach2@example.com","topic":"Đổi trả","message":"Mình muốn đổi sản phẩm đã mua trong 7 ngày. (dữ liệu giả lập)","createdAt":"2026-11-29T09:30:00.000Z","status":"Đang xử lý","adminNote":"Đã gọi lại, chờ khách gửi ảnh","partnerType":"","company":"","link":""},
+  {"id":"mau-3","name":"Nhãn hàng mẫu","phone":"0900000003","email":"nhanhang@example.com","topic":"Hợp tác quảng cáo","message":"Đề xuất hợp tác quảng bá sản phẩm. (dữ liệu giả lập)","createdAt":"2026-11-30T10:00:00.000Z","status":"Chưa xử lý","adminNote":"","partnerType":"Nhãn hàng","company":"Đơn vị mẫu","link":"example.com/kenh"},
+  {"id":"mau-4","name":"Người sáng tạo mẫu","phone":"0900000004","email":"kol@example.com","topic":"Hợp tác quảng cáo","message":"Mình là người làm nội dung về làm đẹp. (dữ liệu giả lập)","createdAt":"2026-11-30T11:00:00.000Z","status":"Đã xử lý","adminNote":"Đã trả lời qua email","partnerType":"Nhà sáng tạo nội dung (KOL/KOC)","company":"","link":""}
+]

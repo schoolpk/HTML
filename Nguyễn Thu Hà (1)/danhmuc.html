@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danh mục – ChangSpaBeauTy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="chang-spa-beauty-css.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="danhmuc-chitiet.css">
+</head>
+<body>
+<div class="ad">🎉 Miễn phí vận chuyển · Thanh toán khi nhận hàng (COD)</div>
+<header><div><h1 class="brand">✦ ChangSpaBeauTy ✦</h1><p class="tag-line">Chăm sóc vẻ đẹp tự nhiên · Thuần chất từ thiên nhiên</p></div></header>
+<nav><div class="pill">
+<a href="index.html">Trang chủ</a>
+<a href="danhmuc.html">Danh mục sản phẩm</a>
+<a href="dashboard.html">Quản trị</a>
+<a href="giohang.html">Giỏ hàng <span class="cart-count">0</span></a>
+</div></nav>
+
+<div class="wrap">
+  <p class="crumb"><a href="index.html">Trang chủ</a> › <span id="crumb-cat">Tất cả</span></p>
+  <h1 id="title">Tất cả sản phẩm</h1>
+  <div class="layout">
+    <aside class="box"><h2>Danh mục sản phẩm</h2><div class="catlist" id="catlist"></div></aside>
+    <main class="box">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Tìm sản phẩm..." aria-label="Tìm sản phẩm">
+        <select id="price" aria-label="Lọc theo giá">
+          <option value="0-">Tất cả mức giá</option>
+          <option value="0-150000">Dưới 150.000đ</option>
+          <option value="150000-300000">150.000đ – 300.000đ</option>
+          <option value="300000-">Trên 300.000đ</option>
+        </select>
+        <select id="sort" aria-label="Sắp xếp">
+          <option value="default">Mặc định</option><option value="best">Bán chạy</option>
+          <option value="rate">Đánh giá cao</option><option value="asc">Giá thấp đến cao</option><option value="desc">Giá cao đến thấp</option>
+        </select>
+        <button class="btn light small" id="view" type="button">☰ Dạng danh sách</button>
+      </div>
+      <p class="lead" id="count">Đang tải sản phẩm...</p>
+      <div id="list" class="pgrid"></div><div class="pager" id="pager"></div>
+    </main>
+  </div>
+</div>
+<footer><div class="fb">© 2026 ChangSpaBeauTy · Tất cả quyền được bảo lưu</div></footer>
+<script src="common.js"></script>
+<script src="danhmuc.js"></script>
+</body></html>

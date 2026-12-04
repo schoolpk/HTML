@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Liên hệ &amp; Ưu đãi – ChangSpaBeauTy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<!-- Dùng chung màu sắc, header, thanh điều hướng, footer và chế độ tối với trang chủ -->
+<link rel="stylesheet" href="chang-spa-beauty-css.css">
+<link rel="stylesheet" href="lien-he.css">
+</head>
+
+<body>
+
+<div class="ad">🎉 Miễn phí vận chuyển · Thanh toán khi nhận hàng (COD)</div>
+
+<header>
+    <div>
+        <h1 class="brand">✦ ChangSpaBeauTy ✦</h1>
+        <p class="tag-line">Chăm sóc vẻ đẹp tự nhiên · Thuần chất từ thiên nhiên</p>
+    </div>
+</header>
+
+<nav>
+    <div class="pill">
+        <a href="index.html">Trang chủ</a>
+        <a href="index.html#sp">Sản phẩm</a>
+        <a href="index.html#cam">Cam kết</a>
+        <a class="on" href="lien-he.html" aria-current="page">Liên hệ</a>
+        <!-- Đăng nhập / đăng ký là popup ở trang chủ, nên các nút này chuyển về trang chủ và mở popup -->
+        <div class="auth-actions" aria-label="Tài khoản">
+            <button class="auth-button login-button" id="go-login" type="button">Đăng nhập</button>
+            <button class="auth-button register-button" id="go-register" type="button">Đăng ký</button>
+        </div>
+    </div>
+</nav>
+
+<main class="lh-wrap">
+
+    <!-- ===== Quảng cáo: trình chiếu tự động ===== -->
+    <section class="lh-slider" id="slider" aria-roledescription="carousel" aria-label="Quảng cáo ChangSpaBeauTy">
+        <div class="lh-track" id="slider-track"></div>
+        <button class="lh-arrow prev" id="slider-prev" type="button" aria-label="Quảng cáo trước">‹</button>
+        <button class="lh-arrow next" id="slider-next" type="button" aria-label="Quảng cáo sau">›</button>
+        <div class="lh-dots" id="slider-dots" role="group" aria-label="Chọn quảng cáo"></div>
+    </section>
+
+    <!-- ===== Khuyến mãi hôm nay: đếm ngược + mã ưu đãi ===== -->
+    <section class="lh-section" id="khuyen-mai">
+        <div class="lh-head">
+            <div>
+                <p class="lh-kicker" id="campaign-name">KHUYẾN MÃI</p>
+                <h2>Mã ưu đãi dành cho bạn</h2>
+                <p class="mu">Bấm “Lấy mã” để thêm mã vào mục “Mã của tôi” bên dưới.</p>
+            </div>
+            <div class="lh-countdown" id="countdown-box"><span id="countdown-label">⏰ Kết thúc sau</span> <b id="countdown">--</b></div>
+        </div>
+        <div class="lh-vouchers" id="voucher-list"></div>
+        <p class="lh-note">Lưu ý: bản demo lưu mã vào “Mã của tôi” ngay trong trình duyệt này; website chưa có trang thanh toán nên chưa áp dụng mã được. Nội dung có nhãn “Mẫu” là dữ liệu mẫu.</p>
+    </section>
+
+    <!-- ===== Mã của tôi: các mã đã lấy ===== -->
+    <section class="lh-section" id="ma-cua-toi">
+        <div class="lh-head">
+            <div>
+                <h2>Mã của tôi <span class="lh-tag" id="wallet-count">0</span></h2>
+                <p class="mu">Các mã bạn đã lấy sẽ hiện ở đây để chọn khi thanh toán. Kho mã chỉ lưu trong trình duyệt này.</p>
+            </div>
+        </div>
+        <div class="lh-vouchers" id="wallet-list"></div>
+        <p class="mu lh-empty" id="wallet-empty" hidden>Bạn chưa lấy mã nào. Hãy bấm “Lấy mã” ở phần Mã ưu đãi phía trên.</p>
+    </section>
+
+    <!-- ===== Sản phẩm có nhãn ưu đãi (lấy từ dữ liệu trang quản trị) ===== -->
+    <section class="lh-section" id="uu-dai">
+        <div class="lh-head">
+            <div>
+                <h2>Sản phẩm ưu đãi &amp; bán chạy</h2>
+                <p class="mu">Ưu tiên sản phẩm có nhãn (giảm giá, mới, hot), sau đó là sản phẩm bán chạy nhất.</p>
+            </div>
+            <a class="lh-btn light" href="index.html#sp">Xem tất cả sản phẩm →</a>
+        </div>
+        <div class="lh-promos" id="promo-grid"></div>
+        <p class="mu lh-empty" id="promo-empty" hidden>Hiện chưa có sản phẩm nào. Quản trị viên hãy thêm sản phẩm ở trang quản trị.</p>
+    </section>
+
+    <!-- ===== Hợp tác quảng cáo ===== -->
+    <section class="lh-partner" id="hop-tac">
+        <div>
+            <p class="lh-kicker">HỢP TÁC QUẢNG CÁO</p>
+            <h2>Muốn quảng cáo cùng ChangSpaBeauTy?</h2>
+            <p>Bạn là nhãn hàng, nhà sáng tạo nội dung hay đối tác? Gửi thông tin cho chúng tôi để được phản hồi.</p>
+            <div class="lh-chips" role="group" aria-label="Chọn nhóm hợp tác">
+                <button class="lh-chip" type="button" data-type="Nhãn hàng">🏷️ Nhãn hàng</button>
+                <button class="lh-chip" type="button" data-type="Nhà sáng tạo nội dung (KOL/KOC)">🎬 KOL / KOC</button>
+                <button class="lh-chip" type="button" data-type="Đại lý / đối tác phân phối">🚛 Đại lý / phân phối</button>
+            </div>
+        </div>
+        <button class="lh-btn" type="button" id="partner-btn">Gửi yêu cầu hợp tác →</button>
+    </section>
+
+    <!-- ===== Thông tin liên hệ + biểu mẫu ===== -->
+    <section class="lh-two" id="lien-he">
+        <div class="lh-info">
+            <h2>Thông tin liên hệ</h2>
+            <ul class="lh-contact-list">
+                <li><span class="lh-ic" aria-hidden="true">📍</span><div><b>Địa chỉ</b>Hà Nội, Việt Nam</div></li>
+                <li><span class="lh-ic" aria-hidden="true">📞</span><div><b>Điện thoại</b><a href="tel:0123456789">0123 456 789</a></div></li>
+                <li><span class="lh-ic" aria-hidden="true">✉️</span><div><b>Email</b><a href="mailto:hello@changspa.vn">hello@changspa.vn</a></div></li>
+                <li><span class="lh-ic" aria-hidden="true">🕗</span><div><b>Giờ làm việc</b>8:00 – 21:00 mỗi ngày</div></li>
+            </ul>
+
+            <h3>Chính sách mua hàng</h3>
+            <div class="lh-table-wrap">
+                <table>
+                    <caption class="lh-sr">Chính sách mua hàng của ChangSpaBeauTy</caption>
+                    <thead>
+                        <tr><th scope="col">Chính sách</th><th scope="col">Nội dung</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row">Vận chuyển</th><td>Giao hàng toàn quốc, miễn phí vận chuyển</td></tr>
+                        <tr><th scope="row">Thanh toán</th><td>Thanh toán khi nhận hàng (COD)</td></tr>
+                        <tr><th scope="row">Đổi trả</th><td>Trong 7 ngày</td></tr>
+                        <tr><th scope="row">Chất lượng</th><td>Hàng chính hãng 100%</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <form class="lh-form" id="lien-he-form" novalidate>
+            <h2>Gửi tin nhắn cho chúng tôi</h2>
+
+            <label for="c-name">Họ và tên</label>
+            <input id="c-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Nhập họ và tên" aria-describedby="err-name">
+            <small class="lh-err" id="err-name"></small>
+
+            <div class="lh-row">
+                <div>
+                    <label for="c-phone">Số điện thoại</label>
+                    <input id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="15" placeholder="0123 456 789" aria-describedby="err-phone">
+                    <small class="lh-err" id="err-phone"></small>
+                </div>
+                <div>
+                    <label for="c-email">Email</label>
+                    <input id="c-email" name="email" type="email" autocomplete="email" maxlength="100" placeholder="name@example.com" aria-describedby="err-email">
+                    <small class="lh-err" id="err-email"></small>
+                </div>
+            </div>
+
+            <label for="c-topic">Chủ đề</label>
+            <select id="c-topic" name="topic" aria-describedby="err-topic">
+                <option value="">-- Chọn chủ đề --</option>
+                <option>Hỏi về sản phẩm</option>
+                <option>Đơn hàng &amp; giao hàng</option>
+                <option>Đổi trả</option>
+                <option>Hợp tác quảng cáo</option>
+                <option>Khác</option>
+            </select>
+            <small class="lh-err" id="err-topic"></small>
+
+            <!-- Chỉ hiện khi chọn chủ đề "Hợp tác quảng cáo"; tất cả đều không bắt buộc -->
+            <div class="lh-partner-fields" id="partner-fields" hidden>
+                <p class="lh-opt">Thông tin hợp tác (không bắt buộc)</p>
+                <label for="c-ptype">Bạn là</label>
+                <select id="c-ptype" name="partnerType">
+                    <option value="">-- Chọn nhóm --</option>
+                    <option>Nhãn hàng</option>
+                    <option>Nhà sáng tạo nội dung (KOL/KOC)</option>
+                    <option>Đại lý / đối tác phân phối</option>
+                    <option>Khác</option>
+                </select>
+                <div class="lh-row">
+                    <div>
+                        <label for="c-company">Tên đơn vị / nhãn hàng</label>
+                        <input id="c-company" name="company" type="text" maxlength="100" placeholder="Tên đơn vị">
+                    </div>
+                    <div>
+                        <label for="c-link">Website / kênh mạng xã hội</label>
+                        <input id="c-link" name="link" type="text" maxlength="200" placeholder="Đường dẫn hoặc tên kênh">
+                    </div>
+                </div>
+            </div>
+
+            <label for="c-message">Nội dung</label>
+            <textarea id="c-message" name="message" rows="5" maxlength="500" placeholder="Bạn cần chúng tôi hỗ trợ điều gì?" aria-describedby="err-message count-message"></textarea>
+            <div class="lh-msg-meta">
+                <small class="lh-err" id="err-message"></small>
+                <small class="mu" id="count-message">0/500</small>
+            </div>
+
+            <button class="lh-btn" type="submit">Gửi tin nhắn</button>
+        </form>
+    </section>
+
+    <!-- ===== Câu hỏi thường gặp: hiện / ẩn nội dung ===== -->
+    <section class="lh-section" id="faq">
+        <h2>Câu hỏi thường gặp</h2>
+        <div class="lh-faq" id="faq-list">
+            <div class="lh-faq-item">
+                <button class="lh-faq-q" type="button" aria-expanded="false" aria-controls="faq-1" id="faq-q-1">Cửa hàng có giao hàng toàn quốc không?<span aria-hidden="true">+</span></button>
+                <div class="lh-faq-a" id="faq-1" role="region" aria-labelledby="faq-q-1" hidden>Có. ChangSpaBeauTy giao hàng toàn quốc và miễn phí vận chuyển.</div>
+            </div>
+            <div class="lh-faq-item">
+                <button class="lh-faq-q" type="button" aria-expanded="false" aria-controls="faq-2" id="faq-q-2">Tôi thanh toán bằng cách nào?<span aria-hidden="true">+</span></button>
+                <div class="lh-faq-a" id="faq-2" role="region" aria-labelledby="faq-q-2" hidden>Bạn thanh toán khi nhận hàng (COD), kiểm tra sản phẩm rồi mới trả tiền.</div>
+            </div>
+            <div class="lh-faq-item">
+                <button class="lh-faq-q" type="button" aria-expanded="false" aria-controls="faq-3" id="faq-q-3">Chính sách đổi trả như thế nào?<span aria-hidden="true">+</span></button>
+                <div class="lh-faq-a" id="faq-3" role="region" aria-labelledby="faq-q-3" hidden>Sản phẩm được đổi trả trong 7 ngày. Hãy gửi tin nhắn qua biểu mẫu phía trên hoặc gọi 0123 456 789 để được hỗ trợ.</div>
+            </div>
+            <div class="lh-faq-item">
+                <button class="lh-faq-q" type="button" aria-expanded="false" aria-controls="faq-4" id="faq-q-4">Sản phẩm có chính hãng không?<span aria-hidden="true">+</span></button>
+                <div class="lh-faq-a" id="faq-4" role="region" aria-labelledby="faq-q-4" hidden>Tất cả sản phẩm đều là hàng chính hãng 100%.</div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer id="lh">
+    <div class="fi">
+        <div><b>✦ ChangSpaBeauTy</b>Sản phẩm làm đẹp cao cấp từ thiên nhiên,<br>an toàn cho mọi loại da.</div>
+        <div><b>Liên hệ</b>📍 Hà Nội, Việt Nam<br>📞 0123 456 789<br>✉️ hello@changspa.vn<br>🕗 8:00 – 21:00 mỗi ngày</div>
+    </div>
+    <div class="fb">© 2026 ChangSpaBeauTy · Tất cả quyền được bảo lưu · Dữ liệu sản phẩm là dữ liệu mẫu</div>
+</footer>
+
+<div class="system-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="quang-cao-data.js"></script>
+<script src="lien-he-data.js"></script>
+<script src="voucher-wallet.js"></script>
+<script src="lien-he.js"></script>
+
+</body>
+</html>
