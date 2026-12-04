@@ -44,6 +44,7 @@ function loadProducts() {
 function saveProducts() {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        writeSeedFile();
         return true;
     } catch (error) {
         showToast("Không lưu được dữ liệu vào trình duyệt.");
@@ -372,6 +373,35 @@ if ("showDirectoryPicker" in window) {
         .catch(updateFolderStatus);
 } else {
     updateFolderStatus();
+}
+
+// Ghi danh sách sản phẩm vào images/products.js để gửi kèm thư mục dự án.
+// Ảnh lưu tạm dạng data: bị bỏ khỏi file (quá nặng); hãy lưu ảnh vào thư mục images.
+async function writeSeedFile() {
+    if (!imagesDir) { return false; }
+    try {
+        var permission = await imagesDir.queryPermission({ mode: "readwrite" });
+        if (permission !== "granted") { permission = await imagesDir.requestPermission({ mode: "readwrite" }); }
+        if (permission !== "granted") { return false; }
+
+        var version = String(Date.now());
+        var list = products.map(function (product) {
+            var copy = product.slice();
+            if (String(copy[8] || "").indexOf("data:") === 0) { copy[8] = ""; }
+            return copy;
+        });
+        var text = "// Tự động tạo bởi dashboard. Không cần sửa tay.\n" +
+            "var CHANGSPA_SEED = " + JSON.stringify({ version: version, products: list }) + ";\n";
+
+        var fileHandle = await imagesDir.getFileHandle("products.js", { create: true });
+        var writable = await fileHandle.createWritable();
+        await writable.write(text);
+        await writable.close();
+        localStorage.setItem("changSpaSeedVersion", version);
+        return true;
+    } catch (error) {
+        return false;
+    }
 }
 
 // ===== Thêm / sửa / xóa =====
