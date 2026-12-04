@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý tin nhắn – ChangSpaBeauTy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="chang-spa-beauty-css.css">
+<link rel="stylesheet" href="quan-ly-tin-nhan.css">
+</head>
+<body>
+
+<!-- Chỉ hiện sau khi xác nhận đã đăng nhập admin (cùng cờ với Dashboard) -->
+<div class="qm-app" id="app" hidden>
+
+    <div class="qm-top">
+        <div>
+            <h1>✉️ Quản lý tin nhắn</h1>
+            <p class="mu">Tin nhắn khách gửi từ trang Liên hệ. Dữ liệu chỉ lưu trong trình duyệt (bản demo).</p>
+        </div>
+        <div class="qm-links">
+            <a class="qm-btn light" href="lien-he.html">Trang liên hệ</a>
+            <a class="qm-btn light" href="dashboard.html">Dashboard</a>
+            <button class="qm-btn light" type="button" id="logout-btn">Đăng xuất</button>
+        </div>
+    </div>
+
+    <div class="qm-stats">
+        <div class="qm-stat"><span>Tổng tin nhắn</span><b id="stat-total">0</b></div>
+        <div class="qm-stat"><span>Chưa xử lý</span><b id="stat-new">0</b></div>
+        <div class="qm-stat"><span>Đang xử lý</span><b id="stat-doing">0</b></div>
+        <div class="qm-stat"><span>Đã xử lý</span><b id="stat-done">0</b></div>
+    </div>
+
+    <div class="qm-tools">
+        <input id="search" type="search" placeholder="Tìm theo họ tên, email, SĐT hoặc đơn vị…" aria-label="Tìm tin nhắn">
+        <select id="filter-status" aria-label="Lọc theo trạng thái"></select>
+        <select id="filter-topic" aria-label="Lọc theo chủ đề"></select>
+        <button class="qm-btn light" type="button" id="clear-btn">Xóa bộ lọc</button>
+        <button class="qm-btn" type="button" id="export-btn">⬇ Xuất CSV</button>
+    </div>
+
+    <div class="qm-table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Khách hàng</th><th scope="col">Chủ đề</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+        <p class="qm-empty" id="empty" hidden></p>
+    </div>
+</div>
+
+<!-- Chi tiết + xử lý tin nhắn -->
+<dialog id="detail" aria-labelledby="detail-title">
+    <div class="qm-detail">
+        <h2 id="detail-title">Chi tiết tin nhắn</h2>
+        <dl class="qm-info">
+            <dt>Họ tên</dt><dd id="d-name"></dd>
+            <dt>Điện thoại</dt><dd id="d-phone"></dd>
+            <dt>Email</dt><dd id="d-email"></dd>
+            <dt>Chủ đề</dt><dd id="d-topic"></dd>
+            <dt>Thời gian</dt><dd id="d-time"></dd>
+            <div id="d-partner">
+                <dt>Nhóm hợp tác</dt><dd id="d-ptype"></dd>
+                <dt>Đơn vị</dt><dd id="d-company"></dd>
+                <dt>Website / kênh</dt><dd id="d-link"></dd>
+            </div>
+        </dl>
+        <h3>Nội dung</h3>
+        <div class="qm-message" id="d-message"></div>
+
+        <label for="d-status">Trạng thái</label>
+        <select id="d-status"></select>
+        <label for="d-note">Ghi chú nội bộ</label>
+        <textarea id="d-note" rows="3" maxlength="500" placeholder="Ví dụ: đã gọi lại khách…"></textarea>
+
+        <div class="qm-actions">
+            <button class="qm-btn danger" type="button" id="d-delete">Xóa</button>
+            <span class="qm-spacer"></span>
+            <button class="qm-btn light" type="button" id="d-close">Đóng</button>
+            <button class="qm-btn" type="button" id="d-save">Lưu thay đổi</button>
+        </div>
+    </div>
+</dialog>
+
+<div class="system-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="lien-he-data.js"></script>
+<script src="quan-ly-tin-nhan.js"></script>
+</body>
+</html>

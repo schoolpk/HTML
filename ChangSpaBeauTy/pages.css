@@ -1,0 +1,23 @@
+/* CSS riêng cho trang Danh mục / Chi tiết / (sau này) Giỏ hàng; dùng chung màu, phông, chế độ tối với chang-spa-beauty-css.css */
+.wrap { max-width: 1100px; margin: 22px auto 40px; padding: 0 18px; }
+.wrap h1 { margin: 0 0 6px; font-size: 28px; color: var(--pd); }
+.lead { margin: 0 0 18px; color: var(--mu); }
+.box { background: var(--card); border: 1px solid var(--bd); border-radius: 20px; padding: 20px; box-shadow: 0 6px 18px rgba(255, 77, 136, .08); margin-bottom: 18px; }
+.box h2 { margin: 0 0 12px; font-size: 19px; color: var(--tx); }
+.cart-count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--pd); color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.btn { display: inline-block; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--g1); color: #fff; font: 800 14px "Nunito", Arial, sans-serif; cursor: pointer; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255, 77, 136, .3); }
+.btn.light { background: var(--pp); color: var(--pd); border: 2px solid var(--bd); }
+.btn.small { padding: 6px 14px; font-size: 12px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.form label { display: block; margin: 12px 0 4px; font-weight: 800; font-size: 13px; }
+.form input, .form select, .form textarea { width: 100%; padding: 11px 14px; border: 2px solid var(--bd); border-radius: 14px; background: var(--pp); color: var(--tx); font: inherit; }
+.form input:focus, .form select:focus, .form textarea:focus { outline: 0; border-color: var(--pm); }
+.err { min-height: 16px; margin: 4px 0 0; color: #e0245e; font-size: 12px; font-weight: 700; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.pc { padding: 14px; border-radius: 18px; background: var(--pp); text-align: center; position: relative; transition: transform .25s, box-shadow .25s; }
+.pc:hover { transform: translateY(-5px); box-shadow: 0 10px 22px rgba(255, 77, 136, .18); }
+.pc .em { font-size: 44px; } .pc .nm { font-weight: 800; margin: 6px 0 2px; } .pc .pr { color: var(--pd); font-weight: 900; margin-bottom: 8px; }
+.pc .badge { position: absolute; top: 10px; left: 10px; }
+.empty { text-align: center; padding: 30px; color: var(--mu); grid-column: 1 / -1; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
