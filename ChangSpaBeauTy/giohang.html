@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giỏ hàng – ChangSpaBeauTy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/chang-spa-beauty-css.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/giohang.css">
+</head>
+<body>
+<div class="ad">🎉 Miễn phí vận chuyển · Thanh toán khi nhận hàng (COD)</div>
+<header><div><h1 class="brand">✦ ChangSpaBeauTy ✦</h1><p class="tag-line">Chăm sóc vẻ đẹp tự nhiên · Thuần chất từ thiên nhiên</p></div></header>
+<nav><div class="pill">
+<a href="index.html">Trang chủ</a>
+<a href="danhmuc.html">Danh mục</a>
+<a href="lien-he.html">Liên hệ &amp; Ưu đãi</a>
+<a class="on" href="giohang.html" aria-current="page">Giỏ hàng <span class="cart-count">0</span></a>
+<button class="theme-btn" id="theme-toggle" type="button">🌙 Tối</button>
+</div></nav>
+
+<div class="wrap">
+  <h1>Giỏ hàng</h1>
+
+  <div class="box empty" id="cart-empty" hidden>
+    <p>Giỏ hàng của bạn đang trống.</p>
+    <a class="btn" href="danhmuc.html">Tiếp tục mua sắm</a>
+  </div>
+
+  <div class="cart-layout" id="cart-box" hidden>
+    <div class="box">
+      <div class="cart-scroll">
+        <table class="cart">
+          <thead><tr><th>Sản phẩm</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th><span class="sr">Xóa</span></th></tr></thead>
+          <tbody id="cart-body"></tbody>
+        </table>
+      </div>
+      <button class="btn light small" id="clear-btn" type="button">Xóa toàn bộ giỏ</button>
+    </div>
+
+    <aside class="box sum">
+      <h2>Tóm tắt đơn hàng</h2>
+      <p><span>Số sản phẩm</span><b id="sum-count">0</b></p>
+      <p><span>Phí vận chuyển</span><b>Miễn phí</b></p>
+      <p class="total"><span>Tổng cộng</span><b id="sum-total">0đ</b></p>
+      <p class="note">Thanh toán khi nhận hàng (COD).</p>
+      <button class="btn" id="checkout-btn" type="button">Đặt hàng</button>
+      <p class="err" id="checkout-msg" role="alert"></p>
+
+      <form class="form" id="order-form" hidden novalidate>
+        <h2>Thông tin giao hàng</h2>
+        <label for="o-name">Họ và tên</label><input id="o-name" maxlength="60" autocomplete="name">
+        <label for="o-phone">Số điện thoại</label><input id="o-phone" type="tel" maxlength="15" autocomplete="tel" placeholder="0912 345 678">
+        <label for="o-address">Địa chỉ nhận hàng</label><input id="o-address" maxlength="150" autocomplete="street-address" placeholder="Số nhà, đường, quận, thành phố">
+        <p class="err" id="order-msg" role="alert"></p>
+        <button class="btn" type="submit">Xác nhận đặt hàng</button>
+      </form>
+    </aside>
+  </div>
+
+  <div class="box done" id="done-box" hidden>
+    <div class="big">🎉</div>
+    <h2>Đặt hàng thành công!</h2>
+    <p>Mã đơn hàng: <b id="done-id"></b></p>
+    <p class="lead">Bạn thanh toán khi nhận hàng (COD). Cảm ơn bạn đã mua sắm tại ChangSpaBeauTy.</p>
+    <a class="btn" href="danhmuc.html">Tiếp tục mua sắm</a>
+  </div>
+</div>
+
+<footer><div class="fb">© 2026 ChangSpaBeauTy · Tất cả quyền được bảo lưu</div></footer>
+<script src="js/purge-sample.js"></script>
+<script src="images/products.js"></script>
+<script src="js/seed-products.js"></script>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/giohang.js"></script>
+</body></html>

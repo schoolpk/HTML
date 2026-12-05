@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản lý đơn hàng – ChangSpaBeauTy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="css/chang-spa-beauty-css.css">
+<link rel="stylesheet" href="css/quan-ly-tin-nhan.css">
+<link rel="stylesheet" href="css/quan-ly-don-hang.css">
+</head>
+<body>
+
+<!-- Chỉ hiện sau khi xác nhận đã đăng nhập admin (cùng cờ với Dashboard) -->
+<div class="qm-app" id="app" hidden>
+
+    <div class="qm-top">
+        <div>
+            <h1>🧾 Quản lý đơn hàng</h1>
+            <p class="mu">Đơn khách đặt ở trang Giỏ hàng. Dữ liệu chỉ lưu trong trình duyệt (bản demo).</p>
+        </div>
+        <div class="qm-links">
+            <a class="qm-btn light" href="dashboard.html">Sản phẩm</a>
+            <a class="qm-btn light" href="quan-ly-tin-nhan.html">Tin nhắn</a>
+            <button class="qm-btn light" type="button" id="logout-btn">Đăng xuất</button>
+        </div>
+    </div>
+
+    <div class="qm-stats">
+        <div class="qm-stat"><span>Tổng đơn</span><b id="stat-total">0</b></div>
+        <div class="qm-stat"><span>Chờ xác nhận</span><b id="stat-new">0</b></div>
+        <div class="qm-stat"><span>Đang giao</span><b id="stat-doing">0</b></div>
+        <div class="qm-stat"><span>Doanh thu (đơn hoàn thành)</span><b id="stat-revenue">0đ</b></div>
+    </div>
+
+    <div class="qm-tools">
+        <input id="search" type="search" placeholder="Tìm theo mã đơn, họ tên, email hoặc SĐT…" aria-label="Tìm đơn hàng">
+        <select id="filter-status" aria-label="Lọc theo trạng thái"></select>
+        <button class="qm-btn light" type="button" id="clear-btn">Xóa bộ lọc</button>
+    </div>
+
+    <div class="qm-table-wrap">
+        <table>
+            <thead>
+                <tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Tổng tiền</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+        <p class="qm-empty" id="empty" hidden></p>
+    </div>
+</div>
+
+<!-- Chi tiết + xử lý đơn -->
+<dialog id="detail" aria-labelledby="detail-title">
+    <div class="qm-detail">
+        <h2 id="detail-title">Chi tiết đơn hàng</h2>
+        <dl class="qm-info">
+            <dt>Mã đơn</dt><dd id="d-id"></dd>
+            <dt>Họ tên</dt><dd id="d-name"></dd>
+            <dt>Điện thoại</dt><dd id="d-phone"></dd>
+            <dt>Email tài khoản</dt><dd id="d-email"></dd>
+            <dt>Địa chỉ</dt><dd id="d-address"></dd>
+            <dt>Thời gian</dt><dd id="d-time"></dd>
+        </dl>
+        <h3>Sản phẩm</h3>
+        <div class="od-items"><table>
+            <thead><tr><th scope="col">Tên</th><th scope="col">SL</th><th scope="col">Thành tiền</th></tr></thead>
+            <tbody id="d-items"></tbody>
+        </table></div>
+        <p class="od-total">Tổng cộng: <b id="d-total"></b> · Thanh toán khi nhận hàng (COD)</p>
+
+        <label for="d-status">Trạng thái</label>
+        <select id="d-status"></select>
+
+        <div class="qm-actions">
+            <button class="qm-btn danger" type="button" id="d-delete">Xóa</button>
+            <span class="qm-spacer"></span>
+            <button class="qm-btn light" type="button" id="d-close">Đóng</button>
+            <button class="qm-btn" type="button" id="d-save">Lưu thay đổi</button>
+        </div>
+    </div>
+</dialog>
+
+<div class="system-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/quan-ly-don-hang.js"></script>
+</body>
+</html>
