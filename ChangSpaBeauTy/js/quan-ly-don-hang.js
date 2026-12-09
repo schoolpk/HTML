@@ -1,47 +1,14 @@
 // ===== Trang quản lý đơn hàng (admin): đọc đơn do giohang.js ghi vào localStorage =====
-var ORDERS_KEY = "changSpaOrders";
-var SESSION_KEY = "changSpaAdminAuthenticated"; // cùng cờ với Dashboard
+var ORDERS_KEY = CSB.KEYS.orders;
 var STATUSES = ["Chờ xác nhận", "Đang giao", "Hoàn thành", "Đã hủy"];
-var toastTimer;
+var $ = CSB.$;
+var make = CSB.make;
+var formatPrice = CSB.formatPrice;
+var formatTime = CSB.formatTime;
+var showToast = CSB.toast;
 var openedId = null;
 
-function $(id) { return document.getElementById(id); }
-
-// Nội dung luôn gán bằng textContent để dữ liệu khách nhập không bị hiểu thành HTML.
-function make(tagName, className, text) {
-    var element = document.createElement(tagName);
-    if (className) { element.className = className; }
-    if (text !== undefined) { element.textContent = text; }
-    return element;
-}
-
-function formatPrice(price) {
-    return (Number(price) || 0).toLocaleString("vi-VN") + "đ";
-}
-
-function formatTime(iso) {
-    var date = new Date(iso);
-    if (isNaN(date)) { return ""; }
-    function pad(number) { return (number < 10 ? "0" : "") + number; }
-    return pad(date.getDate()) + "/" + pad(date.getMonth() + 1) + "/" + date.getFullYear() + " " + pad(date.getHours()) + ":" + pad(date.getMinutes());
-}
-
-function showToast(message) {
-    var toast = $("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2400);
-}
-
-function isAdmin() {
-    try { return sessionStorage.getItem(SESSION_KEY) === "true"; } catch (error) { return false; }
-}
-
-$("logout-btn").addEventListener("click", function () {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { }
-    window.location.href = "index.html";
-});
+$("logout-btn").addEventListener("click", CSB.adminLogout);
 
 // ===== Đọc / ghi đơn hàng (đơn cũ chưa có trạng thái thì coi là "Chờ xác nhận") =====
 function readOrders() {
@@ -141,7 +108,7 @@ function render() {
         var tdStatus = make("td");
         tdStatus.appendChild(make("span", "qm-status s" + STATUSES.indexOf(order.status), order.status));
 
-        var viewButton = make("button", "qm-btn light small", "Xem / xử lý");
+        var viewButton = make("button", "btn light small", "Xem / xử lý");
         viewButton.type = "button";
         viewButton.setAttribute("aria-label", "Xem đơn " + order.id);
         viewButton.onclick = function () { openDetail(order.id); };
@@ -226,9 +193,7 @@ window.addEventListener("storage", function (event) {
 });
 
 // ===== Chạy khi mở trang =====
-if (isAdmin()) {
+if (CSB.guardAdmin()) {
     $("app").hidden = false;
     render();
-} else {
-    window.location.replace("index.html#login");
 }

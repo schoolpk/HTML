@@ -1,26 +1,23 @@
 // ===== Trang Giỏ hàng: xem/sửa giỏ (tự do), đặt hàng thì bắt buộc đăng nhập =====
+// Giá luôn lấy từ danh sách sản phẩm hiện tại (không dùng giá lúc thêm vào giỏ).
 (function () {
     "use strict";
 
-    var ORDERS_KEY = "changSpaOrders";
     var MAX_QTY = 99;
-    var $ = function (id) { return document.getElementById(id); };
+    var $ = CSB.$;
+    var make = CSB.make;
 
-    function make(tag, className, text) {
-        var el = document.createElement(tag);
-        if (className) el.className = className;
-        if (text !== undefined) el.textContent = text;
-        return el;
-    }
-
-    // Tìm sản phẩm theo tên để lấy ảnh hiện tại (giỏ chỉ lưu emoji, tên, giá, số lượng).
-    function findProduct(name) {
-        return CSB.getProducts().filter(function (p) { return Array.isArray(p) && p[1] === name; })[0];
+    // Mỗi dòng giỏ kèm sản phẩm hiện tại (undefined nếu sản phẩm đã bị xóa hoặc đổi tên).
+    function getLines() {
+        return CSB.getCart().map(function (item, index) {
+            var product = CSB.findProduct(item);
+            return { item: item, index: index, product: product, price: product ? Number(product.price) || 0 : 0 };
+        });
     }
 
     function render() {
-        var cart = CSB.getCart();
-        var empty = cart.length === 0;
+        var lines = getLines();
+        var empty = lines.length === 0;
 
         $("cart-empty").hidden = !empty;
         $("cart-box").hidden = empty;
@@ -29,29 +26,29 @@
         var body = $("cart-body");
         var total = 0;
         var count = 0;
+        var unavailable = 0;
         body.textContent = "";
 
-        cart.forEach(function (item, index) {
-            var lineTotal = (Number(item.price) || 0) * item.qty;
-            total += lineTotal;
-            count += item.qty;
+        lines.forEach(function (line) {
+            var item = line.item;
+            var product = line.product;
+            var lineTotal = line.price * item.qty;
+            if (product) { total += lineTotal; count += item.qty; } else { unavailable++; }
 
-            var product = findProduct(item.name);
             var thumb = make("div", "ct-thumb");
-            if (product && product[8]) {
-                var image = document.createElement("img");
-                image.src = product[8];
-                image.alt = item.name;
-                image.onerror = function () { image.remove(); thumb.textContent = item.emoji || "✨"; };
-                thumb.appendChild(image);
-            } else {
-                thumb.textContent = item.emoji || (product && product[0]) || "✨";
-            }
+            CSB.setProductImage(thumb, product || { name: item.name }, item.name);
 
             var tdProd = make("td");
             var wrap = make("div", "ct-prod");
+            var info = make("div");
             wrap.appendChild(thumb);
-            wrap.appendChild(make("span", "ct-name", item.name));
+            info.appendChild(make("span", "ct-name", item.name));
+            if (!product) {
+                info.appendChild(make("small", "ct-note warn", "Sản phẩm không còn bán – hãy xóa khỏi giỏ."));
+            } else if (Number(item.price) !== line.price) {
+                info.appendChild(make("small", "ct-note", "Giá đã cập nhật (lúc thêm: " + CSB.formatPrice(item.price) + ")"));
+            }
+            wrap.appendChild(info);
             tdProd.appendChild(wrap);
 
             var minus = make("button", "", "−");
@@ -59,8 +56,8 @@
             minus.type = "button"; plus.type = "button";
             minus.setAttribute("aria-label", "Giảm số lượng " + item.name);
             plus.setAttribute("aria-label", "Tăng số lượng " + item.name);
-            minus.addEventListener("click", function () { changeQty(index, -1); });
-            plus.addEventListener("click", function () { changeQty(index, 1); });
+            minus.addEventListener("click", function () { changeQty(line.index, -1); });
+            plus.addEventListener("click", function () { changeQty(line.index, 1); });
             var qty = make("div", "qty");
             qty.appendChild(minus);
             qty.appendChild(make("b", "", String(item.qty)));
@@ -71,21 +68,25 @@
             var del = make("button", "ct-del", "✕");
             del.type = "button";
             del.setAttribute("aria-label", "Xóa " + item.name + " khỏi giỏ");
-            del.addEventListener("click", function () { removeItem(index); });
+            del.addEventListener("click", function () { removeItem(line.index); });
             var tdDel = make("td");
             tdDel.appendChild(del);
 
             var tr = document.createElement("tr");
             tr.appendChild(tdProd);
-            tr.appendChild(make("td", "ct-price", CSB.formatPrice(item.price)));
+            tr.appendChild(make("td", "ct-price", product ? CSB.formatPrice(line.price) : "—"));
             tr.appendChild(tdQty);
-            tr.appendChild(make("td", "ct-price", CSB.formatPrice(lineTotal)));
+            tr.appendChild(make("td", "ct-price", product ? CSB.formatPrice(lineTotal) : "—"));
             tr.appendChild(tdDel);
             body.appendChild(tr);
         });
 
         $("sum-count").textContent = count;
         $("sum-total").textContent = CSB.formatPrice(total);
+        // Có sản phẩm không còn bán thì chưa cho đặt hàng.
+        $("checkout-btn").disabled = unavailable > 0;
+        $("checkout-msg").textContent = unavailable > 0 ? "Có sản phẩm không còn bán. Hãy xóa chúng khỏi giỏ để đặt hàng." : "";
+        if (unavailable > 0) { $("order-form").hidden = true; }
     }
 
     function changeQty(index, delta) {
@@ -136,7 +137,7 @@
 
         var me = Auth.current();
         var message = $("order-msg");
-        var cart = CSB.getCart();
+        var lines = getLines();
         var name = $("o-name").value.trim();
         var phone = $("o-phone").value.trim();
         var address = $("o-address").value.trim();
@@ -144,7 +145,12 @@
         message.textContent = "";
 
         if (!me) { message.textContent = "Phiên đăng nhập đã hết. Hãy đăng nhập lại."; return; }
-        if (cart.length === 0) { message.textContent = "Giỏ hàng đang trống."; return; }
+        if (lines.length === 0) { message.textContent = "Giỏ hàng đang trống."; return; }
+        if (lines.some(function (line) { return !line.product; })) {
+            message.textContent = "Có sản phẩm không còn bán. Hãy xóa chúng khỏi giỏ.";
+            render();
+            return;
+        }
         if (name.length < 2) { message.textContent = "Vui lòng nhập họ và tên."; $("o-name").focus(); return; }
         if (!/^(0|\+84)\d{9}$/.test(phone.replace(/[\s.\-]/g, ""))) {
             message.textContent = "Số điện thoại không hợp lệ (ví dụ 0912345678).";
@@ -153,23 +159,27 @@
         }
         if (address.length < 5) { message.textContent = "Vui lòng nhập địa chỉ nhận hàng."; $("o-address").focus(); return; }
 
-        var total = cart.reduce(function (sum, item) { return sum + (Number(item.price) || 0) * item.qty; }, 0);
+        // Đơn lưu giá tại thời điểm đặt (lấy từ sản phẩm hiện tại).
+        var items = lines.map(function (line) {
+            return { id: line.product.id, name: line.product.name, price: line.price, qty: line.item.qty };
+        });
+        var total = items.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0);
         var order = {
             id: "DH-" + Date.now().toString(36).toUpperCase(),
             email: me.email,
             name: name,
             phone: phone,
             address: address,
-            items: cart,
+            items: items,
             total: total,
             createdAt: new Date().toISOString()
         };
 
-        var orders = CSB.read(ORDERS_KEY, []);
+        var orders = CSB.read(CSB.KEYS.orders, []);
         if (!Array.isArray(orders)) { orders = []; }
         orders.push(order);
 
-        if (!CSB.write(ORDERS_KEY, orders)) {
+        if (!CSB.write(CSB.KEYS.orders, orders)) {
             message.textContent = "Không lưu được đơn hàng vào trình duyệt. Vui lòng thử lại.";
             return;
         }
@@ -181,9 +191,9 @@
         $("done-box").hidden = false;
     });
 
-    // Cập nhật khi giỏ đổi ở tab khác.
+    // Cập nhật khi giỏ hoặc danh sách sản phẩm đổi ở tab khác.
     window.addEventListener("storage", function (event) {
-        if (event.key === "changSpaCart") { render(); }
+        if (event.key === CSB.KEYS.cart || event.key === CSB.KEYS.products) { render(); }
     });
 
     render();

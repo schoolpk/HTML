@@ -37,10 +37,10 @@
   <main class="us-main">
     <h1 class="us-title" id="welcome">Xin chào!</h1>
 
-    <div class="us-stats">
-      <div class="us-stat"><span>Ngày tham gia</span><b id="stat-joined">–</b></div>
-      <div class="us-stat"><span>Liên hệ đã gửi</span><b id="stat-contacts">0</b></div>
-      <div class="us-stat"><span>Hoàn thiện hồ sơ</span><b id="stat-percent">0%</b><div class="us-progress"><i id="progress-bar"></i></div></div>
+    <div class="stats cols-3">
+      <div class="stat"><span>Ngày tham gia</span><b id="stat-joined">–</b></div>
+      <div class="stat"><span>Liên hệ đã gửi</span><b id="stat-contacts">0</b></div>
+      <div class="stat"><span>Hoàn thiện hồ sơ</span><b id="stat-percent">0%</b><div class="us-progress"><i id="progress-bar"></i></div></div>
     </div>
 
     <section class="us-panel" id="panel-profile">
@@ -60,12 +60,12 @@
           <div><label for="p-address">Địa chỉ</label><input id="p-address" maxlength="120" placeholder="Số nhà, đường, quận, thành phố"></div>
         </div>
         <p class="ac-msg" id="msg-profile" role="alert"></p>
-        <button class="us-btn" type="submit">Lưu thay đổi</button>
+        <button class="btn" type="submit">Lưu thay đổi</button>
       </form>
 
       <div class="us-danger">
         <div><b>Xóa tài khoản</b><p>Tài khoản và thông tin hồ sơ sẽ bị xóa khỏi trình duyệt này.</p></div>
-        <button class="us-btn danger" type="button" id="delete-btn">Xóa tài khoản</button>
+        <button class="btn danger" type="button" id="delete-btn">Xóa tài khoản</button>
       </div>
     </section>
 
@@ -76,7 +76,7 @@
         <label for="w-new">Mật khẩu mới</label><input id="w-new" type="password" placeholder="Ít nhất 6 ký tự" autocomplete="new-password">
         <label for="w-confirm">Xác nhận mật khẩu mới</label><input id="w-confirm" type="password" autocomplete="new-password">
         <p class="ac-msg" id="msg-password" role="alert"></p>
-        <button class="us-btn" type="submit">Cập nhật mật khẩu</button>
+        <button class="btn" type="submit">Cập nhật mật khẩu</button>
       </form>
     </section>
 
@@ -98,7 +98,7 @@
 </footer>
 
 <div class="system-toast" id="system-toast" role="status" aria-live="polite"></div>
-<script src="js/site.js"></script>
+<script src="js/common.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/nguoi-dung.js"></script>
 </body>

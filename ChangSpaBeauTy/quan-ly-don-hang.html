@@ -20,33 +20,33 @@
             <p class="mu">Đơn khách đặt ở trang Giỏ hàng. Dữ liệu chỉ lưu trong trình duyệt (bản demo).</p>
         </div>
         <div class="qm-links">
-            <a class="qm-btn light" href="dashboard.html">Sản phẩm</a>
-            <a class="qm-btn light" href="quan-ly-tin-nhan.html">Tin nhắn</a>
-            <button class="qm-btn light" type="button" id="logout-btn">Đăng xuất</button>
+            <a class="btn light" href="dashboard.html">Sản phẩm</a>
+            <a class="btn light" href="quan-ly-tin-nhan.html">Tin nhắn</a>
+            <button class="btn light" type="button" id="logout-btn">Đăng xuất</button>
         </div>
     </div>
 
-    <div class="qm-stats">
-        <div class="qm-stat"><span>Tổng đơn</span><b id="stat-total">0</b></div>
-        <div class="qm-stat"><span>Chờ xác nhận</span><b id="stat-new">0</b></div>
-        <div class="qm-stat"><span>Đang giao</span><b id="stat-doing">0</b></div>
-        <div class="qm-stat"><span>Doanh thu (đơn hoàn thành)</span><b id="stat-revenue">0đ</b></div>
+    <div class="stats">
+        <div class="stat"><span>Tổng đơn</span><b id="stat-total">0</b></div>
+        <div class="stat"><span>Chờ xác nhận</span><b id="stat-new">0</b></div>
+        <div class="stat"><span>Đang giao</span><b id="stat-doing">0</b></div>
+        <div class="stat"><span>Doanh thu (đơn hoàn thành)</span><b id="stat-revenue">0đ</b></div>
     </div>
 
     <div class="qm-tools">
         <input id="search" type="search" placeholder="Tìm theo mã đơn, họ tên, email hoặc SĐT…" aria-label="Tìm đơn hàng">
         <select id="filter-status" aria-label="Lọc theo trạng thái"></select>
-        <button class="qm-btn light" type="button" id="clear-btn">Xóa bộ lọc</button>
+        <button class="btn light" type="button" id="clear-btn">Xóa bộ lọc</button>
     </div>
 
-    <div class="qm-table-wrap">
+    <div class="table-wrap">
         <table>
             <thead>
                 <tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Tổng tiền</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
             </thead>
             <tbody id="tbody"></tbody>
         </table>
-        <p class="qm-empty" id="empty" hidden></p>
+        <p class="table-empty" id="empty" hidden></p>
     </div>
 </div>
 
@@ -73,16 +73,17 @@
         <select id="d-status"></select>
 
         <div class="qm-actions">
-            <button class="qm-btn danger" type="button" id="d-delete">Xóa</button>
+            <button class="btn danger" type="button" id="d-delete">Xóa</button>
             <span class="qm-spacer"></span>
-            <button class="qm-btn light" type="button" id="d-close">Đóng</button>
-            <button class="qm-btn" type="button" id="d-save">Lưu thay đổi</button>
+            <button class="btn light" type="button" id="d-close">Đóng</button>
+            <button class="btn" type="button" id="d-save">Lưu thay đổi</button>
         </div>
     </div>
 </dialog>
 
 <div class="system-toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/common.js"></script>
 <script src="js/quan-ly-don-hang.js"></script>
 </body>
 </html>

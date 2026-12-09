@@ -1,8 +1,7 @@
 // ===== nguoi-dung.js: trang người dùng (hồ sơ, đổi mật khẩu, liên hệ đã gửi) =====
-var CONTACT_KEY = "changSpaContacts";
 var me = Auth.current();
 
-function $(id) { return document.getElementById(id); }
+var $ = CSB.$;
 
 // Chưa đăng nhập thì về trang chủ và mở popup đăng nhập.
 if (!me) {
@@ -18,7 +17,7 @@ function myContacts() {
     var all = [];
 
     try {
-        all = JSON.parse(localStorage.getItem(CONTACT_KEY)) || [];
+        all = JSON.parse(localStorage.getItem(CSB.KEYS.contacts)) || [];
     } catch (error) {
         all = [];
     }
@@ -149,7 +148,7 @@ $("profile-form").addEventListener("submit", function (event) {
 
     me = result.user;
     renderAll();
-    window.siteToast("Đã lưu thông tin cá nhân ✨");
+    CSB.toast("Đã lưu thông tin cá nhân ✨");
 });
 
 // Đổi mật khẩu.
@@ -175,7 +174,7 @@ $("password-form").addEventListener("submit", function (event) {
     }
 
     $("password-form").reset();
-    window.siteToast("Đổi mật khẩu thành công 🔒");
+    CSB.toast("Đổi mật khẩu thành công 🔒");
 });
 
 // Xóa tài khoản sau khi người dùng xác nhận.

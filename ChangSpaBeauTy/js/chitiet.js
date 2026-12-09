@@ -2,23 +2,24 @@
 (function () {
     "use strict";
 
-    var $ = function (id) { return document.getElementById(id); };
+    var $ = CSB.$;
     var products = CSB.getProducts();
-    var rawId = new URLSearchParams(window.location.search).get("id");
-    var id = rawId !== null && /^\d+$/.test(rawId) ? Number(rawId) : -1;
-    var product = id >= 0 ? products[id] : null;
+    var rawId = new URLSearchParams(window.location.search).get("id") || "";
+    // Tìm theo mã sản phẩm; liên kết cũ dạng số thứ tự (?id=2) vẫn mở được.
+    var product = products.filter(function (p) { return p.id === rawId; })[0] ||
+        (/^\d+$/.test(rawId) ? products[Number(rawId)] : undefined);
 
-    if (!Array.isArray(product) || product.length < 8) {
+    if (!product) {
         $("detail-box").hidden = true;
         $("not-found").hidden = false;
         return;
     }
 
-    var name = String(product[1] || "Sản phẩm");
-    var category = String(product[7] || "Khác");
-    var price = Number(product[2]) || 0;
-    var rating = Math.max(0, Math.min(5, Number(product[4]) || 0));
-    var sold = Math.max(0, Number(product[3]) || 0);
+    var name = String(product.name || "Sản phẩm");
+    var category = String(product.category || "Khác");
+    var price = Number(product.price) || 0;
+    var rating = Math.max(0, Math.min(5, Number(product.rating) || 0));
+    var sold = Math.max(0, Number(product.sold) || 0);
 
     // Nội dung giới thiệu theo danh mục của dự án.
     var CATEGORY_INFO = {
@@ -49,20 +50,7 @@
         return "★".repeat(rounded) + "☆".repeat(5 - rounded);
     }
 
-    function appendProductImage(container, item) {
-        if (item[8]) {
-            var image = document.createElement("img");
-            image.src = item[8];
-            image.alt = item[1] || "Ảnh sản phẩm";
-            image.onerror = function () {
-                image.remove();
-                container.textContent = item[0] || "✨";
-            };
-            container.appendChild(image);
-        } else {
-            container.textContent = item[0] || "✨";
-        }
-    }
+    var appendProductImage = CSB.setProductImage;
 
     document.title = name + " – ChangSpaBeauTy";
     $("crumb-cat").textContent = category;
@@ -73,16 +61,16 @@
     $("d-sold").textContent = "Đã bán " + sold.toLocaleString("vi-VN");
 
     appendProductImage($("photo"), product);
-    if (product[5]) {
+    if (product.badge) {
         var badge = document.createElement("span");
-        badge.className = "badge " + (product[6] || "");
-        badge.textContent = product[5];
+        badge.className = "badge " + (product.badgeClass || "");
+        badge.textContent = product.badge;
         $("photo").appendChild(badge);
     }
 
     // Giá bán và giá gốc tính từ nhãn giảm giá, nếu có.
     $("d-price").textContent = CSB.formatPrice(price);
-    var discountMatch = /^-(\d+)%$/.exec(String(product[5] || ""));
+    var discountMatch = /^-(\d+)%$/.exec(String(product.badge || ""));
     if (discountMatch) {
         var discount = Number(discountMatch[1]);
         if (discount > 0 && discount < 100) {
@@ -136,11 +124,13 @@
     });
 
     // Đánh giá được lưu riêng theo tên sản phẩm trên trình duyệt.
-    var REVIEW_KEY = "changSpaReviews";
+    var REVIEW_KEY = CSB.KEYS.reviews;
 
     function getReviews() {
         var stored = CSB.read(REVIEW_KEY, {});
-        return stored && Array.isArray(stored[name]) ? stored[name] : [];
+        if (!stored || typeof stored !== "object") { return []; }
+        if (Array.isArray(stored[product.id])) { return stored[product.id]; }
+        return Array.isArray(stored[name]) ? stored[name] : []; // dữ liệu cũ lưu theo tên
     }
 
     function renderReviews() {
@@ -198,8 +188,8 @@
 
         var stored = CSB.read(REVIEW_KEY, {});
         if (!stored || typeof stored !== "object" || Array.isArray(stored)) stored = {};
-        if (!Array.isArray(stored[name])) stored[name] = [];
-        stored[name].push({
+        if (!Array.isArray(stored[product.id])) stored[product.id] = getReviews().slice();
+        stored[product.id].push({
             name: reviewerName,
             stars: Math.max(1, Math.min(5, score)),
             text: reviewText,
@@ -221,10 +211,10 @@
 
     // Hiển thị tối đa bốn sản phẩm khác trong cùng danh mục.
     var relatedBox = $("related");
-    var related = products.map(function (item, index) {
-        return { p: item, id: index };
-    }).filter(function (item) {
-        return item.id !== id && Array.isArray(item.p) && item.p[7] === category;
+    var related = products.filter(function (item) {
+        return item.id !== product.id && item.category === category;
+    }).map(function (item) {
+        return { p: item, id: item.id };
     }).slice(0, 4);
 
     related.forEach(function (item) {
@@ -236,12 +226,12 @@
 
         var link = document.createElement("a");
         link.className = "nm";
-        link.href = "chitiet.html?id=" + item.id;
-        link.textContent = item.p[1] || "Sản phẩm";
+        link.href = "chitiet.html?id=" + encodeURIComponent(item.id);
+        link.textContent = item.p.name || "Sản phẩm";
 
         var productPrice = document.createElement("div");
         productPrice.className = "pr";
-        productPrice.textContent = CSB.formatPrice(item.p[2]);
+        productPrice.textContent = CSB.formatPrice(item.p.price);
 
         card.append(image, link, productPrice);
         relatedBox.appendChild(card);

@@ -19,36 +19,36 @@
             <p class="mu">Tin nhắn khách gửi từ trang Liên hệ. Dữ liệu chỉ lưu trong trình duyệt (bản demo).</p>
         </div>
         <div class="qm-links">
-            <a class="qm-btn light" href="lien-he.html">Trang liên hệ</a>
-            <a class="qm-btn light" href="dashboard.html">Dashboard</a>
-            <a class="qm-btn light" href="quan-ly-don-hang.html">Đơn hàng</a>
-            <button class="qm-btn light" type="button" id="logout-btn">Đăng xuất</button>
+            <a class="btn light" href="lien-he.html">Trang liên hệ</a>
+            <a class="btn light" href="dashboard.html">Dashboard</a>
+            <a class="btn light" href="quan-ly-don-hang.html">Đơn hàng</a>
+            <button class="btn light" type="button" id="logout-btn">Đăng xuất</button>
         </div>
     </div>
 
-    <div class="qm-stats">
-        <div class="qm-stat"><span>Tổng tin nhắn</span><b id="stat-total">0</b></div>
-        <div class="qm-stat"><span>Chưa xử lý</span><b id="stat-new">0</b></div>
-        <div class="qm-stat"><span>Đang xử lý</span><b id="stat-doing">0</b></div>
-        <div class="qm-stat"><span>Đã xử lý</span><b id="stat-done">0</b></div>
+    <div class="stats">
+        <div class="stat"><span>Tổng tin nhắn</span><b id="stat-total">0</b></div>
+        <div class="stat"><span>Chưa xử lý</span><b id="stat-new">0</b></div>
+        <div class="stat"><span>Đang xử lý</span><b id="stat-doing">0</b></div>
+        <div class="stat"><span>Đã xử lý</span><b id="stat-done">0</b></div>
     </div>
 
     <div class="qm-tools">
         <input id="search" type="search" placeholder="Tìm theo họ tên, email, SĐT hoặc đơn vị…" aria-label="Tìm tin nhắn">
         <select id="filter-status" aria-label="Lọc theo trạng thái"></select>
         <select id="filter-topic" aria-label="Lọc theo chủ đề"></select>
-        <button class="qm-btn light" type="button" id="clear-btn">Xóa bộ lọc</button>
-        <button class="qm-btn" type="button" id="export-btn">⬇ Xuất CSV</button>
+        <button class="btn light" type="button" id="clear-btn">Xóa bộ lọc</button>
+        <button class="btn" type="button" id="export-btn">⬇ Xuất CSV</button>
     </div>
 
-    <div class="qm-table-wrap">
+    <div class="table-wrap">
         <table>
             <thead>
                 <tr><th scope="col">Khách hàng</th><th scope="col">Chủ đề</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr>
             </thead>
             <tbody id="tbody"></tbody>
         </table>
-        <p class="qm-empty" id="empty" hidden></p>
+        <p class="table-empty" id="empty" hidden></p>
     </div>
 </div>
 
@@ -77,16 +77,17 @@
         <textarea id="d-note" rows="3" maxlength="500" placeholder="Ví dụ: đã gọi lại khách…"></textarea>
 
         <div class="qm-actions">
-            <button class="qm-btn danger" type="button" id="d-delete">Xóa</button>
+            <button class="btn danger" type="button" id="d-delete">Xóa</button>
             <span class="qm-spacer"></span>
-            <button class="qm-btn light" type="button" id="d-close">Đóng</button>
-            <button class="qm-btn" type="button" id="d-save">Lưu thay đổi</button>
+            <button class="btn light" type="button" id="d-close">Đóng</button>
+            <button class="btn" type="button" id="d-save">Lưu thay đổi</button>
         </div>
     </div>
 </dialog>
 
 <div class="system-toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/common.js"></script>
 <script src="js/lien-he-data.js"></script>
 <script src="js/quan-ly-tin-nhan.js"></script>
 </body>

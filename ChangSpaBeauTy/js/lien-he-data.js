@@ -3,7 +3,7 @@
 // Mỗi bản ghi: id, name, phone, email, topic, message, createdAt, status, adminNote
 // + (chỉ tin hợp tác) partnerType, company, link
 var ContactStore = (function () {
-    var KEY = "changSpaContacts";
+    var KEY = CSB.KEYS.contacts;
     var STATUSES = ["Chưa xử lý", "Đang xử lý", "Đã xử lý"];
 
     function newId() {

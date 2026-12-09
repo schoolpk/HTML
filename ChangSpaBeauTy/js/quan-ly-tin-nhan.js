@@ -11,44 +11,13 @@
 })();
 
 // ===== Trang quản lý tin nhắn: dùng ContactStore (lien-he-data.js) =====
-var SESSION_KEY = "changSpaAdminAuthenticated"; // cùng cờ với Dashboard
-var toastTimer;
+var $ = CSB.$;
+var make = CSB.make;
+var showToast = CSB.toast;
+var formatTime = CSB.formatTime;
 var openedId = null;
 
-function $(id) { return document.getElementById(id); }
-
-// Nội dung luôn gán bằng textContent để dữ liệu khách gửi không bị hiểu thành HTML.
-function make(tagName, className, text) {
-    var element = document.createElement(tagName);
-    if (className) { element.className = className; }
-    if (text !== undefined) { element.textContent = text; }
-    return element;
-}
-
-function showToast(message) {
-    var toast = $("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 2400);
-}
-
-// dd/mm/yyyy hh:mm
-function formatTime(iso) {
-    var date = new Date(iso);
-    if (isNaN(date)) { return ""; }
-    function pad(number) { return (number < 10 ? "0" : "") + number; }
-    return pad(date.getDate()) + "/" + pad(date.getMonth() + 1) + "/" + date.getFullYear() + " " + pad(date.getHours()) + ":" + pad(date.getMinutes());
-}
-
-function isAdmin() {
-    try { return sessionStorage.getItem(SESSION_KEY) === "true"; } catch (error) { return false; }
-}
-
-$("logout-btn").addEventListener("click", function () {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { }
-    window.location.href = "index.html";
-});
+$("logout-btn").addEventListener("click", CSB.adminLogout);
 
 // ===== Bộ lọc =====
 function fillSelect(select, firstLabel, values) {
@@ -110,7 +79,7 @@ function render() {
         var tdStatus = make("td");
         tdStatus.appendChild(make("span", "qm-status s" + ContactStore.STATUSES.indexOf(record.status), record.status));
 
-        var viewButton = make("button", "qm-btn light small", "Xem / xử lý");
+        var viewButton = make("button", "btn light small", "Xem / xử lý");
         viewButton.type = "button";
         viewButton.setAttribute("aria-label", "Xem tin nhắn của " + record.name);
         viewButton.onclick = function () { openDetail(record.id); };
@@ -215,13 +184,11 @@ $("export-btn").addEventListener("click", function () {
 });
 
 window.addEventListener("storage", function (event) {
-    if (event.key === "changSpaContacts") { render(); }
+    if (event.key === CSB.KEYS.contacts) { render(); }
 });
 
 // ===== Chạy khi mở trang =====
-if (isAdmin()) {
+if (CSB.guardAdmin()) {
     $("app").hidden = false;
     render();
-} else {
-    window.location.replace("index.html#login");
 }

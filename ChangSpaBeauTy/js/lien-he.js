@@ -12,40 +12,11 @@
     document.body.insertBefore(box, document.body.firstChild);
 })();
 
-// ===== Cài đặt: khớp với trang chủ và trang quản trị =====
-var PRODUCTS_KEY = "changSpaProducts";
-var toastTimer;
-
-function $(id) { return document.getElementById(id); }
-
-function make(tagName, className, text) {
-    var element = document.createElement(tagName);
-    if (className) { element.className = className; }
-    if (text !== undefined) { element.textContent = text; }
-    return element;
-}
-
-function formatPrice(price) {
-    return (Number(price) || 0).toLocaleString("vi-VN") + "đ";
-}
-
-function showToast(message) {
-    var toast = $("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-        toast.classList.remove("show");
-    }, 2600);
-}
-
-// ===== Nút Đăng nhập / Đăng ký: mở popup ở trang chủ =====
-$("go-login").addEventListener("click", function () {
-    window.location.href = "index.html#login";
-});
-$("go-register").addEventListener("click", function () {
-    window.location.href = "index.html#register";
-});
+// ===== Tiện ích dùng chung lấy từ common.js =====
+var $ = CSB.$;
+var make = CSB.make;
+var formatPrice = CSB.formatPrice;
+var showToast = CSB.toast;
 
 // ===== Chức năng 1: Trình chiếu quảng cáo tự động (Slideshow) =====
 function getState(item, now) {
@@ -150,55 +121,47 @@ $("slider").addEventListener("focusin", stopSlider);
 $("slider").addEventListener("focusout", startSlider);
 
 // ===== Chức năng 2: Hiển thị sản phẩm ưu đãi từ localStorage =====
-function loadProducts() {
-    try {
-        var data = JSON.parse(localStorage.getItem(PRODUCTS_KEY));
-        if (Array.isArray(data)) { return data; }
-    } catch (error) {
-        // dữ liệu hỏng thì coi như chưa có sản phẩm
-    }
-    return [];
-}
-
-// Vẽ các thẻ sản phẩm có nhãn (product[5]) trước, rồi đến bán chạy; cấu trúc mảng giống trang chủ.
+// Vẽ các thẻ sản phẩm có nhãn (product.badge) trước, rồi đến bán chạy; cấu trúc mảng giống trang chủ.
 function renderPromos() {
     var grid = $("promo-grid");
-    var all = loadProducts().filter(function (product) { return Array.isArray(product); });
-    var labeled = all.filter(function (product) { return product[5]; });
-    var bestSellers = all.filter(function (product) { return !product[5]; }).sort(function (a, b) {
-        return (Number(b[3]) || 0) - (Number(a[3]) || 0);
+    // Giữ vị trí gốc (id) của từng sản phẩm để dẫn tới đúng trang Chi tiết.
+    var all = CSB.getProducts().map(function (product) { return { p: product, id: product.id }; });
+    var labeled = all.filter(function (item) { return item.p.badge; });
+    var bestSellers = all.filter(function (item) { return !item.p.badge; }).sort(function (a, b) {
+        return (Number(b.p.sold) || 0) - (Number(a.p.sold) || 0);
     });
     var promos = labeled.concat(bestSellers).slice(0, 8);
 
     grid.innerHTML = "";
     $("promo-empty").hidden = promos.length > 0;
 
-    promos.forEach(function (product, index) {
+    promos.forEach(function (item, index) {
+        var product = item.p;
         var card = make("a", "lh-promo");
-        card.href = "index.html#sp";
-        card.setAttribute("aria-label", product[1] + ", " + formatPrice(product[2]) + (product[5] ? ", nhãn " + product[5] : ""));
+        card.href = "chitiet.html?id=" + encodeURIComponent(item.id);
+        card.setAttribute("aria-label", product.name + ", " + formatPrice(product.price) + (product.badge ? ", nhãn " + product.badge : ""));
 
         var picture = make("div", "pi c" + (index % 4));
-        if (product[8]) {
+        if (product.image) {
             var image = make("img", "product-image");
-            image.src = product[8];
-            image.alt = product[1];
+            image.src = product.image;
+            image.alt = product.name;
             image.onerror = function () {
                 image.remove();
-                picture.insertBefore(document.createTextNode(product[0] || "✨"), picture.firstChild);
+                picture.insertBefore(document.createTextNode(product.icon || "✨"), picture.firstChild);
             };
             picture.appendChild(image);
         } else {
-            picture.appendChild(document.createTextNode(product[0] || "✨"));
+            picture.appendChild(document.createTextNode(product.icon || "✨"));
         }
-        if (product[5]) {
-            picture.appendChild(make("span", "badge " + (product[6] || ""), product[5]));
+        if (product.badge) {
+            picture.appendChild(make("span", "badge " + (product.badgeClass || ""), product.badge));
         }
 
         var info = make("div", "pf");
-        info.appendChild(make("div", "pn", product[1]));
-        info.appendChild(make("div", "pr", formatPrice(product[2])));
-        info.appendChild(make("div", "mu", product[5] ? product[7] : "🔥 Bán chạy · đã bán " + (Number(product[3]) || 0).toLocaleString("vi-VN")));
+        info.appendChild(make("div", "pn", product.name));
+        info.appendChild(make("div", "pr", formatPrice(product.price)));
+        info.appendChild(make("div", "mu", product.badge ? product.category : "🔥 Bán chạy · đã bán " + (Number(product.sold) || 0).toLocaleString("vi-VN")));
 
         card.appendChild(picture);
         card.appendChild(info);
@@ -209,7 +172,7 @@ function renderPromos() {
 renderPromos();
 
 window.addEventListener("storage", function (event) {
-    if (event.key === PRODUCTS_KEY) { renderPromos(); }
+    if (event.key === CSB.KEYS.products) { renderPromos(); }
 });
 window.addEventListener("focus", renderPromos);
 
@@ -369,7 +332,7 @@ function renderVouchers() {
 
         var claimed = VoucherWallet.has(voucher.code);
         var label = state === "active" ? (claimed ? "Đã lấy ✓" : "Lấy mã") : (state === "expired" ? "Đã hết hạn" : "Chưa bắt đầu");
-        var button = make("button", "lh-btn" + (state === "active" && !claimed ? "" : " light"), label);
+        var button = make("button", "btn" + (state === "active" && !claimed ? "" : " light"), label);
         button.type = "button";
         if (state === "active" && !claimed) {
             button.setAttribute("aria-label", "Lấy mã " + voucher.code);
@@ -423,7 +386,7 @@ function renderWallet() {
         var row = make("div", "lh-code-row");
         row.appendChild(make("span", "lh-code", voucher.code));
         if (usable) {
-            var copyButton = make("button", "lh-btn light", "Sao chép");
+            var copyButton = make("button", "btn light", "Sao chép");
             copyButton.type = "button";
             copyButton.setAttribute("aria-label", "Sao chép mã " + voucher.code);
             copyButton.addEventListener("click", function () { copyCode(voucher.code); });

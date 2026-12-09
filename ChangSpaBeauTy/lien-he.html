@@ -29,8 +29,8 @@
         <a class="on" href="lien-he.html" aria-current="page">Liên hệ &amp; Ưu đãi</a>
         <!-- Đăng nhập / đăng ký là popup ở trang chủ, nên các nút này chuyển về trang chủ và mở popup -->
         <div class="auth-actions" aria-label="Tài khoản">
-            <button class="auth-button login-button" id="go-login" type="button">Đăng nhập</button>
-            <button class="auth-button register-button" id="go-register" type="button">Đăng ký</button>
+            <button class="auth-button login-button" type="button" data-go="index.html#login">Đăng nhập</button>
+            <button class="auth-button register-button" type="button" data-go="index.html#register">Đăng ký</button>
         </div>
         <button class="theme-btn" id="theme-toggle" type="button" aria-pressed="false">🌙 Tối</button>
     </div>
@@ -79,7 +79,7 @@
                 <h2>Sản phẩm ưu đãi &amp; bán chạy</h2>
                 <p class="mu">Ưu tiên sản phẩm có nhãn (giảm giá, mới, hot), sau đó là sản phẩm bán chạy nhất.</p>
             </div>
-            <a class="lh-btn light" href="index.html#sp">Xem tất cả sản phẩm →</a>
+            <a class="btn light" href="index.html#sp">Xem tất cả sản phẩm →</a>
         </div>
         <div class="lh-promos" id="promo-grid"></div>
         <p class="mu lh-empty" id="promo-empty" hidden>Hiện chưa có sản phẩm nào. Quản trị viên hãy thêm sản phẩm ở trang quản trị.</p>
@@ -97,7 +97,7 @@
                 <button class="lh-chip" type="button" data-type="Đại lý / đối tác phân phối">🚛 Đại lý / phân phối</button>
             </div>
         </div>
-        <button class="lh-btn" type="button" id="partner-btn">Gửi yêu cầu hợp tác →</button>
+        <button class="btn" type="button" id="partner-btn">Gửi yêu cầu hợp tác →</button>
     </section>
 
     <!-- ===== Thông tin liên hệ + biểu mẫu ===== -->
@@ -114,7 +114,7 @@
             <h3>Chính sách mua hàng</h3>
             <div class="lh-table-wrap">
                 <table>
-                    <caption class="lh-sr">Chính sách mua hàng của ChangSpaBeauTy</caption>
+                    <caption class="sr">Chính sách mua hàng của ChangSpaBeauTy</caption>
                     <thead>
                         <tr><th scope="col">Chính sách</th><th scope="col">Nội dung</th></tr>
                     </thead>
@@ -189,7 +189,7 @@
                 <small class="mu" id="count-message">0/500</small>
             </div>
 
-            <button class="lh-btn" type="submit">Gửi tin nhắn</button>
+            <button class="btn" type="submit">Gửi tin nhắn</button>
         </form>
     </section>
 
@@ -228,14 +228,13 @@
 
 <div class="system-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/purge-sample.js"></script>
+
 <script src="images/products.js"></script>
-<script src="js/seed-products.js"></script>
-<script src="js/site.js"></script>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/quang-cao-data.js"></script>
 <script src="js/lien-he-data.js"></script>
 <script src="js/voucher-wallet.js"></script>
 <script src="js/lien-he.js"></script>
-
 </body>
 </html>

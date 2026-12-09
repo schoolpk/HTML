@@ -1,122 +1,48 @@
-// ===== Cài đặt: khớp với chang-spa-beauty.js của trang chủ =====
-var STORAGE_KEY = "changSpaProducts";
-var SESSION_KEY = "changSpaAdminAuthenticated";
+// ===== Trang quản trị sản phẩm =====
+// Tiện ích dùng chung lấy từ common.js
+var $ = CSB.$;
+var make = CSB.make; // make(thẻ, class, chữ)
+var formatPrice = CSB.formatPrice;
+var showToast = CSB.toast;
 
-// Mỗi sản phẩm là 1 mảng, thứ tự phải giữ nguyên như trang chủ:
-// [0] emoji, [1] tên, [2] giá, [3] đã bán, [4] đánh giá,
-// [5] nhãn, [6] màu nhãn ("", "new", "hot"), [7] danh mục, [8] link ảnh
+// Mỗi sản phẩm là một đối tượng có mã (id) riêng, không đổi khi sửa/xóa sản phẩm khác (xem common.js):
+// { id, icon, name, price, sold, rating, badge, badgeClass ("", "new", "hot"), category, image }
 var DEFAULT_CATEGORIES = ["Dưỡng da mặt", "Trang điểm", "Chăm sóc cơ thể"];
 
-var products = loadProducts();
+var products = CSB.getProducts();
 var editingIndex = -1; // -1 = đang thêm mới, số khác = vị trí sản phẩm đang sửa
-var toastTimer;
 var currentImage = ""; // ảnh đang chọn trong hộp thoại (data URL để xem trước, hoặc đường dẫn images/... đã lưu)
 var currentBlob = null; // file ảnh đã thu nhỏ, chờ ghi vào thư mục images khi bấm Lưu
 var imagesDir = null;   // thư mục images đã được cấp quyền (File System Access API)
 
-function $(id) { return document.getElementById(id); }
-
-// ===== Đọc / lưu dữ liệu =====
-function loadProducts() {
-    try {
-        var data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (Array.isArray(data)) {
-            var migrated = false;
-            data = data.map(function (product) {
-                // Sản phẩm lưu từ bản không có emoji (8 phần tử) -> thêm "" ở đầu để khớp trang chủ (9 phần tử)
-                if (Array.isArray(product) && product.length === 8) {
-                    migrated = true;
-                    return [""].concat(product);
-                }
-                return product;
-            });
-            if (migrated) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            }
-            return data;
-        }
-    } catch (error) {
-        // dữ liệu hỏng thì bắt đầu lại từ danh sách rỗng
-    }
-    return [];
-}
-
+// ===== Lưu dữ liệu =====
 function saveProducts() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-        writeSeedFile();
-        return true;
-    } catch (error) {
+    if (!CSB.saveProducts(products)) {
         showToast("Không lưu được dữ liệu vào trình duyệt.");
         return false;
     }
+    writeSeedFile().then(function (result) { if (!result.ok) { showToast(result.message); } });
+    return true;
 }
 
 // ===== Tiện ích =====
-function make(tagName, text, className) {
-    var element = document.createElement(tagName);
-    if (className) { element.className = className; }
-    if (text !== undefined) { element.textContent = text; }
-    return element;
-}
-
 function num(value) {
     return Number(value) || 0;
 }
 
-function formatPrice(price) {
-    return num(price).toLocaleString("vi-VN") + "đ";
-}
-
-function showToast(message) {
-    var toast = $("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-        toast.classList.remove("show");
-    }, 2400);
-}
-
-// ===== Kiểm tra đăng nhập admin =====
-// Đăng nhập thực hiện ở trang chủ (nút "Đăng nhập"), trang này chỉ kiểm tra cờ đã lưu.
-function isAdmin() {
-    try {
-        return sessionStorage.getItem(SESSION_KEY) === "true";
-    } catch (error) {
-        return false;
-    }
-}
-
-$("logout-btn").addEventListener("click", function () {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { }
-    window.location.href = "index.html";
-});
+$("logout-btn").addEventListener("click", CSB.adminLogout);
 
 // ===== Hiển thị =====
 function makeThumb(product, index) {
-    var box = make("div", "", "adm-thumb c" + (index % 4));
-    var emoji = product[0] || "✨";
-
-    if (product[8]) {
-        var image = document.createElement("img");
-        image.src = product[8];
-        image.alt = product[1];
-        image.onerror = function () { // link ảnh hỏng thì quay về emoji
-            image.remove();
-            box.textContent = emoji;
-        };
-        box.appendChild(image);
-    } else {
-        box.textContent = emoji;
-    }
+    var box = make("div", "adm-thumb c" + (index % 4));
+    CSB.setProductImage(box, product, product.name);
     return box;
 }
 
 function refreshCategories() {
     var used = [];
     products.forEach(function (product) {
-        if (used.indexOf(product[7]) === -1) { used.push(product[7]); }
+        if (used.indexOf(product.category) === -1) { used.push(product.category); }
     });
     used.sort();
 
@@ -149,8 +75,8 @@ function render() {
     var totalSold = 0;
     var totalRating = 0;
     products.forEach(function (product) {
-        totalSold += num(product[3]);
-        totalRating += num(product[4]);
+        totalSold += num(product.sold);
+        totalRating += num(product.rating);
     });
     $("stat-total").textContent = products.length;
     $("stat-cats").textContent = categoryCount;
@@ -162,8 +88,8 @@ function render() {
     var category = $("cat-filter").value;
     var rows = [];
     products.forEach(function (product, index) {
-        var matchName = String(product[1]).toLowerCase().indexOf(keyword) >= 0;
-        var matchCategory = !category || product[7] === category;
+        var matchName = String(product.name).toLowerCase().indexOf(keyword) >= 0;
+        var matchCategory = !category || product.category === category;
         if (matchName && matchCategory) {
             rows.push({ product: product, index: index });
         }
@@ -186,30 +112,30 @@ function render() {
         tdThumb.appendChild(makeThumb(product, index));
 
         var tdBadge = make("td");
-        if (product[5]) {
-            tdBadge.appendChild(make("span", product[5], "adm-badge " + product[6]));
+        if (product.badge) {
+            tdBadge.appendChild(make("span", "adm-badge " + product.badgeClass, product.badge));
         }
 
-        var editButton = make("button", "Sửa", "adm-btn light small");
-        var deleteButton = make("button", "Xóa", "adm-btn danger small");
+        var editButton = make("button", "btn light small", "Sửa");
+        var deleteButton = make("button", "btn danger small", "Xóa");
         editButton.type = "button";
         deleteButton.type = "button";
-        editButton.setAttribute("aria-label", "Sửa " + product[1]);
-        deleteButton.setAttribute("aria-label", "Xóa " + product[1]);
+        editButton.setAttribute("aria-label", "Sửa " + product.name);
+        deleteButton.setAttribute("aria-label", "Xóa " + product.name);
         editButton.onclick = function () { openDialog(index); };
         deleteButton.onclick = function () { deleteProduct(index); };
 
-        var tdActions = make("td", undefined, "adm-actions");
+        var tdActions = make("td", "adm-actions");
         tdActions.appendChild(editButton);
         tdActions.appendChild(document.createTextNode(" "));
         tdActions.appendChild(deleteButton);
 
         tr.appendChild(tdThumb);
-        tr.appendChild(make("td", product[1]));
-        tr.appendChild(make("td", product[7]));
-        tr.appendChild(make("td", formatPrice(product[2]), "adm-price"));
-        tr.appendChild(make("td", num(product[3]).toLocaleString("vi-VN")));
-        tr.appendChild(make("td", "⭐ " + num(product[4])));
+        tr.appendChild(make("td", "", product.name));
+        tr.appendChild(make("td", "", product.category));
+        tr.appendChild(make("td", "adm-price", formatPrice(product.price)));
+        tr.appendChild(make("td", "", num(product.sold).toLocaleString("vi-VN")));
+        tr.appendChild(make("td", "", "⭐ " + num(product.rating)));
         tr.appendChild(tdBadge);
         tr.appendChild(tdActions);
         $("tbody").appendChild(tr);
@@ -294,12 +220,6 @@ $("remove-image").addEventListener("click", function () {
 });
 
 // ===== Thư mục lưu ảnh (File System Access API: Chrome / Edge) =====
-function slugify(text) {
-    var slug = String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "d")
-        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
-    return slug || "san-pham";
-}
-
 function openHandleDb() {
     return new Promise(function (resolve, reject) {
         var request = indexedDB.open("changSpaFS", 1);
@@ -339,7 +259,7 @@ async function saveImageToFolder(blob, productName) {
         var permission = await imagesDir.queryPermission({ mode: "readwrite" });
         if (permission !== "granted") { permission = await imagesDir.requestPermission({ mode: "readwrite" }); }
         if (permission !== "granted") { return null; }
-        var fileName = slugify(productName) + "-" + Date.now().toString(36) + ".jpg";
+        var fileName = (CSB.slugify(productName) || "san-pham") + "-" + Date.now().toString(36) + ".jpg";
         var fileHandle = await imagesDir.getFileHandle(fileName, { create: true });
         var writable = await fileHandle.createWritable();
         await writable.write(blob);
@@ -377,17 +297,28 @@ if ("showDirectoryPicker" in window) {
 
 // Ghi danh sách sản phẩm vào images/products.js để gửi kèm thư mục dự án.
 // Ảnh lưu tạm dạng data: bị bỏ khỏi file (quá nặng); hãy lưu ảnh vào thư mục images.
+// Trả về { ok: true } hoặc { ok: false, message } để báo cho người dùng biết vì sao chưa ghi được.
+var seedWarned = false; // cảnh báo "trình duyệt không hỗ trợ" chỉ hiện một lần mỗi phiên
 async function writeSeedFile() {
-    if (!imagesDir) { return false; }
+    if (!("showDirectoryPicker" in window)) {
+        if (seedWarned) { return { ok: true }; }
+        seedWarned = true;
+        return { ok: false, message: "Đã lưu trong trình duyệt này. Để người khác thấy sản phẩm, hãy dùng Chrome hoặc Edge và chọn thư mục images." };
+    }
+    if (!imagesDir) {
+        return { ok: false, message: "Đã lưu, nhưng chưa chọn thư mục images nên người khác sẽ không thấy sản phẩm. Bấm “Chọn thư mục images”." };
+    }
     try {
         var permission = await imagesDir.queryPermission({ mode: "readwrite" });
         if (permission !== "granted") { permission = await imagesDir.requestPermission({ mode: "readwrite" }); }
-        if (permission !== "granted") { return false; }
+        if (permission !== "granted") {
+            return { ok: false, message: "Đã lưu, nhưng chưa được cấp quyền ghi thư mục images nên danh sách gửi cho người khác chưa cập nhật." };
+        }
 
         var version = String(Date.now());
         var list = products.map(function (product) {
-            var copy = product.slice();
-            if (String(copy[8] || "").indexOf("data:") === 0) { copy[8] = ""; }
+            var copy = Object.assign({}, product);
+            if (String(copy.image || "").indexOf("data:") === 0) { copy.image = ""; }
             return copy;
         });
         var text = "// Tự động tạo bởi dashboard. Không cần sửa tay.\n" +
@@ -397,28 +328,28 @@ async function writeSeedFile() {
         var writable = await fileHandle.createWritable();
         await writable.write(text);
         await writable.close();
-        localStorage.setItem("changSpaSeedVersion", version);
-        return true;
+        localStorage.setItem(CSB.KEYS.seedVersion, version);
+        return { ok: true };
     } catch (error) {
-        return false;
+        return { ok: false, message: "Đã lưu, nhưng không ghi được images/products.js. Hãy chọn lại thư mục images." };
     }
 }
 
 // ===== Thêm / sửa / xóa =====
 function openDialog(index) {
     editingIndex = index;
-    var product = index >= 0 ? products[index] : ["", "", "", 0, 5, "", "", "", ""];
+    var product = index >= 0 ? products[index] : { icon: "", name: "", price: "", sold: 0, rating: 5, badge: "", badgeClass: "", category: "", image: "" };
 
     $("dialog-title").textContent = index >= 0 ? "Sửa sản phẩm" : "Thêm sản phẩm";
-    $("f-name").value = product[1];
-    $("f-price").value = product[2];
-    $("f-sold").value = product[3];
-    $("f-rating").value = product[4];
-    $("f-badge").value = product[5];
-    $("f-badgeclass").value = product[6];
+    $("f-name").value = product.name;
+    $("f-price").value = product.price;
+    $("f-sold").value = product.sold;
+    $("f-rating").value = product.rating;
+    $("f-badge").value = product.badge;
+    $("f-badgeclass").value = product.badgeClass;
     if ($("f-badgeclass").selectedIndex === -1) { $("f-badgeclass").value = ""; }
-    $("f-category").value = product[7];
-    currentImage = product[8] || "";
+    $("f-category").value = product.category;
+    currentImage = product.image || "";
     currentBlob = null;
     $("f-image-file").value = "";
     showPreview();
@@ -455,6 +386,14 @@ $("product-form").addEventListener("submit", async function (event) {
         showFormError("Vui lòng nhập danh mục.", "f-category");
         return;
     }
+    var duplicate = products.some(function (other, otherIndex) {
+        return otherIndex !== editingIndex && other.category === category &&
+            other.name.toLowerCase() === name.toLowerCase();
+    });
+    if (duplicate) {
+        showFormError("Đã có sản phẩm cùng tên trong danh mục này. Hãy đổi tên để phân biệt.", "f-name");
+        return;
+    }
     if ($("f-price").value.trim() === "" || !(price >= 0) || price % 1 !== 0) {
         showFormError("Giá phải là số nguyên từ 0 trở lên (ví dụ 189000).", "f-price");
         return;
@@ -479,9 +418,20 @@ $("product-form").addEventListener("submit", async function (event) {
         if (savedPath) { image = savedPath; currentBlob = null; }
     }
 
-    // Vị trí [0] (emoji) không còn nhập trong form nhưng phải giữ chỗ để khớp với trang chủ
-    var icon = editingIndex >= 0 ? products[editingIndex][0] : "";
-    var product = [icon, name, price, sold, rating, badge, badge ? $("f-badgeclass").value : "", category, image];
+    // Sửa sản phẩm thì giữ nguyên mã (id) để giỏ hàng và liên kết cũ vẫn đúng; thêm mới thì tạo mã mới.
+    var existing = editingIndex >= 0 ? products[editingIndex] : null;
+    var product = {
+        id: existing ? existing.id : CSB.newProductId(),
+        icon: existing ? existing.icon : "",
+        name: name,
+        price: price,
+        sold: sold,
+        rating: rating,
+        badge: badge,
+        badgeClass: badge ? $("f-badgeclass").value : "",
+        category: category,
+        image: image
+    };
 
     var backup = products.slice();
     if (editingIndex >= 0) {
@@ -502,7 +452,7 @@ $("product-form").addEventListener("submit", async function (event) {
 });
 
 function deleteProduct(index) {
-    if (!confirm("Xóa sản phẩm “" + products[index][1] + "”? Thao tác này không hoàn tác được.")) {
+    if (!confirm("Xóa sản phẩm “" + products[index].name + "”? Thao tác này không hoàn tác được.")) {
         return;
     }
     products.splice(index, 1);
@@ -512,9 +462,7 @@ function deleteProduct(index) {
 }
 
 // ===== Chạy khi mở trang =====
-if (isAdmin()) {
+if (CSB.guardAdmin()) {
     $("app").hidden = false;
     render();
-} else {
-    window.location.replace("index.html");
 }

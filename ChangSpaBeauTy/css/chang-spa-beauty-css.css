@@ -791,3 +791,43 @@ footer::before {
     align-items: center;
     gap: 3px;
 }
+
+
+/* ===== Thành phần dùng chung (gom từ các trang riêng) ===== */
+[hidden] { display: none !important; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Nút: .btn (+ .light, .danger, .small) */
+.btn { display: inline-block; padding: 10px 20px; border: 2px solid transparent; border-radius: 999px; background: var(--g1); color: #fff; font: 800 13px "Nunito", "DM Sans", Arial, sans-serif; text-decoration: none; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(255, 77, 136, .3); }
+.btn.light { border-color: var(--bd); background: var(--card); color: var(--pd); }
+.btn.danger { border-color: #e0526b; background: var(--card); color: #d6335a; }
+.btn.small { padding: 6px 14px; font-size: 12px; }
+.btn:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn:focus-visible { outline: 3px solid var(--pd); outline-offset: 2px; }
+
+/* Thẻ thống kê: .stats > .stat (thêm .cols-3 cho 3 cột) */
+.stats { margin: 18px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.stats.cols-3 { margin: 0 0 18px; grid-template-columns: repeat(3, 1fr); }
+.stat { padding: 14px 16px; border-radius: 20px; background: var(--card); box-shadow: 0 4px 14px rgba(255, 77, 136, .14); }
+.stat span { display: block; color: var(--mu); font-size: 13px; font-weight: 700; }
+.stat b { color: var(--pd); font-size: 26px; }
+
+/* Bảng quản trị */
+.table-wrap { overflow-x: auto; border-radius: 20px; background: var(--card); box-shadow: 0 4px 14px rgba(255, 77, 136, .14); }
+.table-wrap table { width: 100%; min-width: 740px; border-collapse: collapse; }
+.table-wrap th, .table-wrap td { padding: 11px 14px; border-bottom: 1px solid var(--bd); text-align: left; vertical-align: middle; font-size: 14px; }
+.table-wrap th { background: var(--pp); color: var(--mu); }
+.table-wrap tr:last-child td { border-bottom: none; }
+.table-wrap tbody tr:hover { background: var(--pp); }
+.table-empty { margin: 0; padding: 26px; text-align: center; color: var(--mu); }
+
+/* Hộp thoại <dialog> */
+dialog { width: min(560px, 94vw); max-height: 92vh; overflow-y: auto; padding: 0; border: none; border-radius: 24px; background: var(--card); color: var(--tx); }
+dialog::backdrop { background: rgba(74, 46, 69, .4); }
+
+@media (max-width: 768px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .stats.cols-3 { grid-template-columns: 1fr; }
+}

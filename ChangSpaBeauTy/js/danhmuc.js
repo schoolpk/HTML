@@ -3,30 +3,17 @@
     "use strict";
 
     var PER_PAGE = 6;
-    var $ = function (id) { return document.getElementById(id); };
+    var $ = CSB.$;
+    var make = CSB.make;
     var params = new URLSearchParams(window.location.search);
     var cat = params.get("cat") || "Tất cả";
-    var all = CSB.getProducts().map(function (product, index) {
-        return { p: product, id: index };
-    }).filter(function (item) {
-        return Array.isArray(item.p) && item.p.length >= 8;
+    var all = CSB.getProducts().map(function (product) {
+        return { p: product, id: product.id };
     });
     var page = 1;
-    var view = CSB.read("changSpaView", "grid") === "list" ? "list" : "grid";
+    var view = CSB.read(CSB.KEYS.view, "grid") === "list" ? "list" : "grid";
 
-    var categoryIcons = {
-        "Tất cả": "🛍️",
-        "Dưỡng da mặt": "🧴",
-        "Trang điểm": "💄",
-        "Chăm sóc cơ thể": "🌿"
-    };
-
-    function make(tag, className, text) {
-        var el = document.createElement(tag);
-        if (className) el.className = className;
-        if (text !== undefined) el.textContent = text;
-        return el;
-    }
+    var categoryIcons = CSB.CATEGORY_ICONS;
 
     function safeNumber(value) {
         var n = Number(value);
@@ -36,7 +23,7 @@
     function getCategories() {
         var result = ["Tất cả"];
         all.forEach(function (item) {
-            var name = String(item.p[7] || "Khác").trim();
+            var name = String(item.p.category || "Khác").trim();
             if (name && result.indexOf(name) === -1) result.push(name);
         });
         return result;
@@ -64,7 +51,7 @@
             var count = make("span", "cat-count", String(
                 name === "Tất cả"
                     ? all.length
-                    : all.filter(function (item) { return item.p[7] === name; }).length
+                    : all.filter(function (item) { return item.p.category === name; }).length
             ));
             link.append(label, count);
             box.appendChild(link);
@@ -79,20 +66,20 @@
 
         var result = all.filter(function (item) {
             var product = item.p;
-            var name = String(product[1] || "").toLocaleLowerCase("vi");
-            var category = String(product[7] || "");
+            var name = String(product.name || "").toLocaleLowerCase("vi");
+            var category = String(product.category || "");
             var matchesCategory = cat === "Tất cả" || category === cat;
             var matchesQuery = !query || name.indexOf(query) !== -1 ||
                 category.toLocaleLowerCase("vi").indexOf(query) !== -1;
-            var price = safeNumber(product[2]);
+            var price = safeNumber(product.price);
             return matchesCategory && matchesQuery && price >= min && price <= max;
         });
 
         var sort = $("sort").value;
-        if (sort === "best") result.sort(function (a, b) { return safeNumber(b.p[3]) - safeNumber(a.p[3]); });
-        if (sort === "rate") result.sort(function (a, b) { return safeNumber(b.p[4]) - safeNumber(a.p[4]); });
-        if (sort === "asc") result.sort(function (a, b) { return safeNumber(a.p[2]) - safeNumber(b.p[2]); });
-        if (sort === "desc") result.sort(function (a, b) { return safeNumber(b.p[2]) - safeNumber(a.p[2]); });
+        if (sort === "best") result.sort(function (a, b) { return safeNumber(b.p.sold) - safeNumber(a.p.sold); });
+        if (sort === "rate") result.sort(function (a, b) { return safeNumber(b.p.rating) - safeNumber(a.p.rating); });
+        if (sort === "asc") result.sort(function (a, b) { return safeNumber(a.p.price) - safeNumber(b.p.price); });
+        if (sort === "desc") result.sort(function (a, b) { return safeNumber(b.p.price) - safeNumber(a.p.price); });
         return result;
     }
 
@@ -100,34 +87,22 @@
         var product = item.p;
         var card = make("article", "pc");
 
-        if (product[5]) {
-            card.appendChild(make("span", "badge " + (product[6] || ""), product[5]));
+        if (product.badge) {
+            card.appendChild(make("span", "badge " + (product.badgeClass || ""), product.badge));
         }
 
         var imageWrap = make("div", "em");
-        if (product[8]) {
-            var image = document.createElement("img");
-            image.src = product[8];
-            image.alt = product[1] || "Ảnh sản phẩm";
-            image.loading = "lazy";
-            image.onerror = function () {
-                image.remove();
-                imageWrap.textContent = product[0] || "✨";
-            };
-            imageWrap.appendChild(image);
-        } else {
-            imageWrap.textContent = product[0] || "✨";
-        }
+        CSB.setProductImage(imageWrap, product, product.name, true);
 
         var body = make("div", "body");
-        var name = make("a", "nm", product[1] || "Sản phẩm");
-        name.href = "chitiet.html?id=" + item.id;
+        var name = make("a", "nm", product.name || "Sản phẩm");
+        name.href = "chitiet.html?id=" + encodeURIComponent(item.id);
 
         var meta = make("div", "meta",
-            "⭐ " + safeNumber(product[4]).toFixed(1) +
-            " · Đã bán " + safeNumber(product[3]).toLocaleString("vi-VN"));
+            "⭐ " + safeNumber(product.rating).toFixed(1) +
+            " · Đã bán " + safeNumber(product.sold).toLocaleString("vi-VN"));
 
-        var price = make("div", "pr", CSB.formatPrice(product[2]));
+        var price = make("div", "pr", CSB.formatPrice(product.price));
         var actions = make("div", "row");
 
         var detail = make("a", "btn light small", "Xem chi tiết");
@@ -135,7 +110,7 @@
 
         var add = make("button", "btn small", "🛒 Thêm");
         add.type = "button";
-        add.setAttribute("aria-label", "Thêm " + (product[1] || "sản phẩm") + " vào giỏ");
+        add.setAttribute("aria-label", "Thêm " + (product.name || "sản phẩm") + " vào giỏ");
         add.addEventListener("click", function () {
             CSB.addToCart(product);
         });
@@ -210,7 +185,7 @@
 
     $("view").addEventListener("click", function () {
         view = view === "list" ? "grid" : "list";
-        CSB.write("changSpaView", view);
+        CSB.write(CSB.KEYS.view, view);
         render();
     });
 

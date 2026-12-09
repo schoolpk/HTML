@@ -1,23 +1,8 @@
+var products = CSB.getProducts();
 
-var savedProducts = localStorage.getItem("changSpaProducts");
-var parsedProducts = null;
-
-if (savedProducts) {
-    try {
-        parsedProducts = JSON.parse(savedProducts);
-    } catch (error) {
-        localStorage.removeItem("changSpaProducts");
-    }
-}
-
-var products = parsedProducts || [];
-
-var categoryIcons = {
-    "Tất cả": "🛍️",
-    "Dưỡng da mặt": "🧴",
-    "Trang điểm": "💄",
-    "Chăm sóc cơ thể": "🌿"
-};
+var categoryIcons = CSB.CATEGORY_ICONS;
+var createElement = CSB.make;
+var formatPrice = CSB.formatPrice;
 
 var sortOptions = [
     ["pop", "Phổ biến"],
@@ -29,7 +14,7 @@ var sortOptions = [
 var categories = ["Tất cả"].concat(
     products
         .map(function (product) {
-            return product[7];
+            return product.category;
         })
         .filter(function (value, index, values) {
             return values.indexOf(value) === index;
@@ -42,26 +27,6 @@ var searchInput = document.getElementById("q");
 var grid = document.getElementById("grid");
 var categoryBox = document.getElementById("cats");
 var tabs = document.getElementById("tabs");
-
-// Tạo một phần tử HTML với class và nội dung văn bản nếu được truyền vào.
-function createElement(tagName, className, text) {
-    var element = document.createElement(tagName);
-
-    if (className) {
-        element.className = className;
-    }
-
-    if (text !== undefined) {
-        element.textContent = text;
-    }
-
-    return element;
-}
-
-// Định dạng giá sản phẩm theo tiền tệ Việt Nam kèm ký hiệu đồng.
-function formatPrice(price) {
-    return price.toLocaleString("vi-VN") + "đ";
-}
 
 // Rút gọn số lượng đã bán: ví dụ 1500 sẽ được hiển thị là 1,5k.
 function formatSoldCount(count) {
@@ -121,30 +86,30 @@ function render() {
     var filteredProducts = products.filter(function (product) {
         var matchesCategory =
             currentCategory === "Tất cả" ||
-            product[7] === currentCategory;
+            product.category === currentCategory;
 
         var matchesSearch =
             !searchText ||
-            (product[1] + product[7]).toLowerCase().indexOf(searchText) >= 0;
+            (product.name + product.category).toLowerCase().indexOf(searchText) >= 0;
 
         return matchesCategory && matchesSearch;
     });
 
     if (currentSort === "best") {
         filteredProducts.sort(function (a, b) {
-            return b[3] - a[3];
+            return b.sold - a.sold;
         });
     }
 
     if (currentSort === "asc") {
         filteredProducts.sort(function (a, b) {
-            return a[2] - b[2];
+            return a.price - b.price;
         });
     }
 
     if (currentSort === "desc") {
         filteredProducts.sort(function (a, b) {
-            return b[2] - a[2];
+            return b.price - a.price;
         });
     }
 
@@ -158,54 +123,54 @@ function render() {
             "pi c" + (products.indexOf(product) % 4),
         );
 
-        if (product[8]) {
+        if (product.image) {
             var image = createElement("img", "product-image");
-            image.src = product[8];
-            image.alt = product[1];
+            image.src = product.image;
+            image.alt = product.name;
             productIcon.appendChild(image);
         } else {
-            productIcon.textContent = product[0] || "✨";
+            productIcon.textContent = product.icon || "✨";
         }
 
-        if (product[5]) {
+        if (product.badge) {
             productIcon.appendChild(
                 createElement(
                     "span",
-                    "badge " + product[6],
-                    product[5]
+                    "badge " + product.badgeClass,
+                    product.badge
                 )
             );
         }
 
         var productInfo = createElement("div", "pf");
         productInfo.appendChild(
-            createElement("div", "pn", product[1])
+            createElement("div", "pn", product.name)
         );
         productInfo.appendChild(
-            createElement("div", "pr", formatPrice(product[2]))
+            createElement("div", "pr", formatPrice(product.price))
         );
 
         front.appendChild(productIcon);
         front.appendChild(productInfo);
 
-        back.appendChild(createElement("h3", "", product[1]));
-        back.appendChild(createElement("span", "chip", product[7]));
+        back.appendChild(createElement("h3", "", product.name));
+        back.appendChild(createElement("span", "chip", product.category));
         back.appendChild(
             createElement(
                 "p",
                 "",
-                "⭐ " + product[4] + " · Đã bán " + formatSoldCount(product[3])
+                "⭐ " + product.rating + " · Đã bán " + formatSoldCount(product.sold)
             )
         );
         back.appendChild(
-            createElement("p", "", "Giá: " + formatPrice(product[2]))
+            createElement("p", "", "Giá: " + formatPrice(product.price))
         );
 
-        if (product[5]) {
+        if (product.badge) {
             var promotionText =
-                product[5][0] === "-"
-                    ? "Ưu đãi: giảm " + product[5].slice(1)
-                    : "Nhãn: " + product[5];
+                product.badge[0] === "-"
+                    ? "Ưu đãi: giảm " + product.badge.slice(1)
+                    : "Nhãn: " + product.badge;
 
             back.appendChild(createElement("p", "", promotionText));
         }
@@ -226,7 +191,7 @@ function render() {
         card.setAttribute("role", "button");
         card.setAttribute(
             "aria-label",
-            product[1] + ": nhấn Enter để lật xem thông tin"
+            product.name + ": nhấn Enter để lật xem thông tin"
         );
 
         card.onclick = function () {
@@ -284,24 +249,16 @@ searchInput.oninput = render;
 render();
 
 // Đồng bộ dữ liệu sản phẩm từ localStorage, cập nhật danh mục và vẽ lại giao diện.
-function syncProductsFromStorage(storageValue) {
-    var latestProducts;
-
-    try {
-        latestProducts = JSON.parse(storageValue);
-    } catch (error) {
-        return;
-    }
-
+function syncProductsFromStorage() {
     products.splice(0, products.length);
-    latestProducts.forEach(function (product) {
+    CSB.getProducts().forEach(function (product) {
         products.push(product);
     });
 
     categories.splice(0, categories.length, "Tất cả");
     products.forEach(function (product) {
-        if (categories.indexOf(product[7]) === -1) {
-            categories.push(product[7]);
+        if (categories.indexOf(product.category) === -1) {
+            categories.push(product.category);
         }
     });
 
@@ -310,21 +267,14 @@ function syncProductsFromStorage(storageValue) {
 
 // Lắng nghe thay đổi localStorage từ cửa sổ hoặc tab khác.
 window.addEventListener("storage", function (event) {
-    if (event.key !== "changSpaProducts" || !event.newValue) {
+    if (event.key !== CSB.KEYS.products || !event.newValue) {
         return;
     }
-    syncProductsFromStorage(event.newValue);
+    syncProductsFromStorage();
 });
 
 // Kiểm tra lại dữ liệu sản phẩm khi người dùng quay lại cửa sổ hoặc tab hiện tại.
-window.addEventListener("focus", function () {
-    var latestProducts = localStorage.getItem("changSpaProducts");
-
-    if (!latestProducts) {
-        return;
-    }
-    syncProductsFromStorage(latestProducts);
-});
+window.addEventListener("focus", syncProductsFromStorage);
 
 var authOverlay = document.getElementById("auth-overlay");
 var loginTab = document.getElementById("login-tab");
@@ -332,8 +282,6 @@ var registerTab = document.getElementById("register-tab");
 var loginForm = document.getElementById("login-form");
 var registerForm = document.getElementById("register-form");
 var authClose = document.getElementById("auth-close");
-var systemToast = document.getElementById("system-toast");
-var toastTimer;
 
 // Mở popup xác thực, hiển thị tab đăng nhập hoặc đăng ký và đưa con trỏ vào ô nhập đầu tiên.
 function showAuthPanel(panelName) {
@@ -365,16 +313,6 @@ function closeAuthPanel() {
     authOverlay.classList.remove("open");
     authOverlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
-}
-
-// Hiển thị thông báo hệ thống tạm thời trong vài giây.
-function showSystemToast(message) {
-    systemToast.textContent = message;
-    systemToast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-        systemToast.classList.remove("show");
-    }, 2600);
 }
 
 // Mở popup đăng nhập khi nút đăng nhập được nhấn.
@@ -438,24 +376,24 @@ loginForm.addEventListener("submit", function (event) {
         var loginResult = Auth.login(email.value, password.value);
 
         if (!loginResult.ok) {
-            showSystemToast(loginResult.error);
+            CSB.toast(loginResult.error);
             password.select();
             return;
         }
 
         closeAuthPanel();
         Auth.renderNav();
-        showSystemToast("Đăng nhập thành công! Chào " + loginResult.user.name + " ✨");
+        CSB.toast("Đăng nhập thành công! Chào " + loginResult.user.name + " ✨");
         return;
     }
 
     if (password.value !== "123456") {
-        showSystemToast("Email hoặc mật khẩu quản trị không đúng.");
+        CSB.toast("Email hoặc mật khẩu quản trị không đúng.");
         password.select();
         return;
     }
 
-    sessionStorage.setItem("changSpaAdminAuthenticated", "true");
+    CSB.setAdmin();
     closeAuthPanel();
     window.location.href = "dashboard.html";
 });
@@ -482,13 +420,13 @@ registerForm.addEventListener("submit", function (event) {
     );
 
     if (!registerResult.ok) {
-        showSystemToast(registerResult.error);
+        CSB.toast(registerResult.error);
         return;
     }
 
     closeAuthPanel();
     Auth.renderNav();
-    showSystemToast("Đăng ký thành công! Tài khoản của bạn đã được tạo 🌸");
+    CSB.toast("Đăng ký thành công! Tài khoản của bạn đã được tạo 🌸");
 });
 
 // Xóa thông báo sai mật khẩu xác nhận khi người dùng sửa ô nhập.

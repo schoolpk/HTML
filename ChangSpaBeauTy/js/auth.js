@@ -4,23 +4,8 @@
     var USERS_KEY = "changSpaUsers";
     var CURRENT_KEY = "changSpaCurrentUser";
 
-    function read(key, fallback) {
-        try {
-            var value = JSON.parse(localStorage.getItem(key));
-            return value === null || value === undefined ? fallback : value;
-        } catch (error) {
-            return fallback;
-        }
-    }
-
-    function write(key, value) {
-        try {
-            localStorage.setItem(key, JSON.stringify(value));
-            return true;
-        } catch (error) {
-            return false;
-        }
-    }
+    var read = CSB.read;
+    var write = CSB.write;
 
     // Băm mật khẩu đơn giản (chỉ để minh họa, không dùng cho hệ thống thật).
     function hash(text) {
@@ -56,16 +41,6 @@
     var Auth = {
         isEmail: function (value) {
             return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-        },
-
-        // Chấm độ mạnh mật khẩu từ 0 đến 4.
-        strength: function (password) {
-            var score = 0;
-            if (password.length >= 6) { score++; }
-            if (password.length >= 10) { score++; }
-            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) { score++; }
-            if (/\d/.test(password) && /[^A-Za-z0-9]/.test(password)) { score++; }
-            return score;
         },
 
         // Đăng ký tài khoản mới và tự động đăng nhập.

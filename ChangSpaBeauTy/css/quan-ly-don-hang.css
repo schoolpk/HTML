@@ -1,60 +1,13 @@
 /* Bổ sung cho quan-ly-tin-nhan.css (dùng chung bố cục qm-*) */
-.qm-status.s3 {
-    background: #FFD9DF;
-    color: #a02542;
-}
+.qm-status.s3 { background: #FFD9DF; color: #a02542; }
+.qm-status.s0 { background: #FFE3C7; color: #8a4b00; }
+.qm-status.s1 { background: #E5D9F7; color: #4b2a85; }
+.qm-status.s2 { background: #C8F2DD; color: #1d6b43; }
 
-.qm-status.s0 {
-    background: #FFE3C7;
-    color: #8a4b00;
-}
-
-.qm-status.s1 {
-    background: #E5D9F7;
-    color: #4b2a85;
-}
-
-.qm-status.s2 {
-    background: #C8F2DD;
-    color: #1d6b43;
-}
-
-.od-items {
-    overflow-x: auto;
-    border: 1px solid var(--bd);
-    border-radius: 14px;
-}
-
-.od-items table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.od-items th,
-.od-items td {
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--bd);
-    text-align: left;
-    font-size: 13.5px;
-    overflow-wrap: anywhere;
-}
-
-.od-items th {
-    background: var(--pp);
-    color: var(--mu);
-}
-
-.od-items tr:last-child td {
-    border-bottom: none;
-}
-
-.od-total {
-    margin: 10px 0 0;
-    color: var(--mu);
-    font-size: 13.5px;
-}
-
-.od-total b {
-    color: var(--pd);
-    font-size: 17px;
-}
+.od-items { overflow-x: auto; border: 1px solid var(--bd); border-radius: 14px; }
+.od-items table { width: 100%; border-collapse: collapse; }
+.od-items th, .od-items td { padding: 8px 12px; border-bottom: 1px solid var(--bd); text-align: left; font-size: 13.5px; overflow-wrap: anywhere; }
+.od-items th { background: var(--pp); color: var(--mu); }
+.od-items tr:last-child td { border-bottom: none; }
+.od-total { margin: 10px 0 0; color: var(--mu); font-size: 13.5px; }
+.od-total b { color: var(--pd); font-size: 17px; }
