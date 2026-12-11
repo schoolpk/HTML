@@ -70,10 +70,10 @@ body {
 }
 
 .ad {
+    padding: 9px;
     background: linear-gradient(90deg, #FFE3C7, #FFC2D6);
     color: #4A2E45;
     text-align: center;
-    padding: 9px;
     font-size: 14px;
     font-weight: 700;
 }
@@ -830,4 +830,25 @@ dialog::backdrop { background: rgba(74, 46, 69, .4); }
 @media (max-width: 768px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .stats.cols-3 { grid-template-columns: 1fr; }
+}
+
+/* ===== Dải quảng cáo đầu trang: ảnh sản phẩm nối đuôi nhau, chạy liên tục (kích thước đặt bằng JS) ===== */
+.ad.is-marquee { display: flex; align-items: center; padding: 0; overflow: hidden; }
+.ad.is-static { overflow-x: auto; }
+.ad-track { display: flex; gap: 10px; width: max-content; padding: 6px 5px; animation: ad-scroll var(--ad-time, 30s) linear infinite; }
+.ad.is-static .ad-track { animation: none; }
+.ad:hover .ad-track, .ad:focus-within .ad-track { animation-play-state: paused; }
+@keyframes ad-scroll { from { transform: translateX(0); } to { transform: translateX(var(--ad-shift, -100%)); } }
+
+.ad-tile { position: relative; flex: 0 0 auto; display: block; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(74, 46, 69, .22); }
+.ad-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.ad-tile:hover img { transform: scale(1.07); }
+.ad-tile:focus-visible { outline: 3px solid var(--pd); outline-offset: 2px; }
+.ad-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 8px 6px; display: flex; flex-direction: column; text-align: left; line-height: 1.25; background: linear-gradient(transparent, rgba(0, 0, 0, .62)); color: #fff; }
+.ad-cap b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+.ad-cap small { color: #FFD3E2; font-size: 12px; font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ad-track { animation: none; }
+    .ad-tile img { transition: none; }
 }

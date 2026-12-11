@@ -273,13 +273,90 @@ var CSB = (function () {
         refresh();
     }
 
-    // Nút có data-go="trang.html#neo" chuyển trang khi bấm.
+    // ---------- Dải quảng cáo đầu trang (thay thanh "Miễn phí vận chuyển · COD" cũ) ----------
+    // Các ảnh sản phẩm trong thư mục images/ nối đuôi nhau từ trái sang phải và chạy liên tục (rê chuột thì dừng).
+    // Ảnh lấy từ danh sách sản phẩm vì trình duyệt không liệt kê được nội dung thư mục.
+    // Dải rộng hết trang, cao bằng header. Chưa có ảnh nào thì giữ nguyên thanh thông điệp cũ.
+    function initTopBanner() {
+        var bar = document.querySelector(".ad");
+        var header = document.querySelector("header");
+        if (!bar || !header) { return; }
+
+        var ads = getProducts().filter(function (p) { return /^images\//.test(p.image); });
+        if (!ads.length) { return; }
+
+        var GAP = 10;     // khoảng cách giữa các ảnh (px)
+        var PAD = 6;      // đệm trên/dưới dải (px)
+        var SPEED = 45;   // tốc độ chạy (px/giây)
+        var still = matchMedia("(prefers-reduced-motion: reduce)").matches; // không chạy, cho cuộn tay
+
+        var track = make("div", "ad-track");
+        bar.textContent = "";
+        bar.classList.add("is-marquee");
+        if (still) { bar.classList.add("is-static"); }
+        bar.setAttribute("role", "region");
+        bar.setAttribute("aria-label", "Quảng cáo sản phẩm");
+        bar.appendChild(track);
+
+        function tile(p, size, interactive) {
+            var link = make("a", "ad-tile");
+            link.href = "chitiet.html?id=" + encodeURIComponent(p.id);
+            link.style.width = link.style.height = size + "px";
+            var image = make("img");
+            image.src = p.image;
+            image.alt = "";
+            var caption = make("span", "ad-cap");
+            caption.appendChild(make("b", "", p.name));
+            caption.appendChild(make("small", "", formatPrice(p.price)));
+            link.appendChild(image);
+            link.appendChild(caption);
+            if (interactive) {
+                link.setAttribute("aria-label", p.name + ", " + formatPrice(p.price));
+            } else {
+                // Các bản lặp chỉ để vòng chạy liền mạch: không cho focus và ẩn khỏi trình đọc màn hình.
+                link.setAttribute("aria-hidden", "true");
+                link.tabIndex = -1;
+                link.inert = true;
+            }
+            return link;
+        }
+
+        var lastKey = "";
+        function layout() {
+            var height = header.offsetHeight || 127;
+            var size = Math.max(64, height - PAD * 2);
+            var setWidth = ads.length * (size + GAP);
+            var viewport = bar.clientWidth || window.innerWidth;
+            var copies = still ? 1 : Math.ceil(viewport / setWidth) + 1;
+            var key = height + "|" + copies;
+            if (key === lastKey) { return; }
+            lastKey = key;
+
+            bar.style.height = height + "px";
+            track.textContent = "";
+            for (var c = 0; c < copies; c++) {
+                ads.forEach(function (p) { track.appendChild(tile(p, size, c === 0)); });
+            }
+            track.style.setProperty("--ad-shift", -setWidth + "px");
+            track.style.setProperty("--ad-time", (setWidth / SPEED) + "s");
+        }
+        layout();
+
+        var resizeTimer;
+        window.addEventListener("resize", function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(layout, 150);
+        });
+        if (window.ResizeObserver) { new ResizeObserver(layout).observe(header); }
+    }
+
+        // Nút có data-go="trang.html#neo" chuyển trang khi bấm.
     document.addEventListener("click", function (event) {
         var button = event.target.closest("[data-go]");
         if (button) { window.location.href = button.getAttribute("data-go"); }
     });
 
-    document.addEventListener("DOMContentLoaded", function () { updateBadge(); initTheme(); });
+    document.addEventListener("DOMContentLoaded", function () { updateBadge(); initTheme(); initTopBanner(); });
 
     return {
         KEYS: KEYS, CATEGORY_ICONS: CATEGORY_ICONS,
